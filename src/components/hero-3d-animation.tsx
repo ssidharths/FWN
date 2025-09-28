@@ -3,22 +3,21 @@
 import React, { useRef, Suspense, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, Text } from '@react-three/drei';
-import { Group } from 'three'; // Corrected import syntax
+import { Group } from 'three';
 
 // Component to load and animate the car model
 function CarModel() {
   const groupRef = useRef<Group>(null!);
-  const { scene } = useGLTF('/models/car/scene.gltf'); // Load your GLTF model
+  const { scene } = useGLTF('/models/car/scene.gltf');
 
-  // Explicitly check if scene is loaded before proceeding
-  // This acts as an additional safeguard, though Suspense should ideally handle initial loading
-  if (!scene) {
-    console.warn("CarModel: scene is not yet loaded, returning null.");
-    return null; // Render nothing until scene is available
-  }
-
-  // Clone the scene to ensure it's a unique instance for this component
-  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  // Clone the scene only if it's available.
+  // This ensures useMemo doesn't try to clone an undefined scene.
+  const clonedScene = useMemo(() => {
+    if (scene) {
+      return scene.clone();
+    }
+    return null; // Return null if scene is not yet loaded
+  }, [scene]);
 
   // Animation logic
   useFrame((state) => {
@@ -31,9 +30,14 @@ function CarModel() {
     }
   });
 
+  // Only render the group and primitive if clonedScene is available
+  if (!clonedScene) {
+    return null;
+  }
+
   return (
-    <group ref={groupRef} dispose={null} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]}>
-      <primitive object={clonedScene} /> {/* Use the cloned scene */}
+    <group ref={groupRef} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]}>
+      <primitive object={clonedScene} />
     </group>
   );
 }
