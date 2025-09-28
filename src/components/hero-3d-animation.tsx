@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useRef, Suspense, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useLoader } from '@react-three/fiber'; // Import useLoader
 import { useGLTF, Text } from '@react-three/drei';
-import { Group, Mesh, MeshStandardMaterial } from 'three'; // Import MeshStandardMaterial
+import { Group, Mesh, MeshStandardMaterial, TextureLoader } from 'three'; // Import TextureLoader
 
 // Component to load and animate the car model
 function CarModel() {
@@ -76,36 +76,53 @@ function EarthModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.01, 0.01, 0.01]} position={[-2.5, 1.8, -1]}> {/* Increased scale and adjusted position for visibility */}
+    <group ref={groupRef} scale={[0.008, 0.008, 0.008]} position={[-2.8, 1.5, -1]}> {/* Adjusted scale and position to make space for phone */}
       <primitive object={clonedScene} />
     </group>
   );
 }
 
-// Component for the AI Agent (Robot)
-function AIAgentModel() {
-  const meshRef = useRef<Mesh>(null!);
+// Component for the 3D Phone model with FAIRGO logo on screen
+function PhoneModel() {
+  const groupRef = useRef<Group>(null!);
+  const { scene } = useGLTF('/models/phone/scene.gltf');
+  const logoTexture = useLoader(TextureLoader, '/fairgo-logo.png'); // Load the FAIRGO logo
+
+  const clonedScene = useMemo(() => {
+    if (scene) {
+      return scene.clone();
+    }
+    return null;
+  }, [scene]);
+
   useFrame((state) => {
-    if (meshRef.current) {
+    if (groupRef.current) {
       // Subtle floating motion
-      meshRef.current.position.y = 0.5 + Math.sin(state.clock.elapsedTime * 3) * 0.05;
-      // Pulsating emissive light to simulate "talking" or activity
-      const emissiveIntensity = 1 + Math.sin(state.clock.elapsedTime * 5) * 0.5;
-      (meshRef.current.material as MeshStandardMaterial).emissiveIntensity = emissiveIntensity; // Use imported MeshStandardMaterial
+      groupRef.current.position.y = 0.8 + Math.sin(state.clock.elapsedTime * 2) * 0.05;
+      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.1; // Subtle rotation
     }
   });
 
+  if (!clonedScene) {
+    return null;
+  }
+
   return (
-    <mesh ref={meshRef} position={[1.5, 0.5, 0.5]}> {/* Position near the car */}
-      <capsuleGeometry args={[0.15, 0.5, 8, 16]} /> {/* A capsule shape for the agent */}
-      <meshStandardMaterial color="#00FFFF" emissive="#00FFFF" emissiveIntensity={1} /> {/* Cyan/Neon color */}
-    </mesh>
+    <group ref={groupRef} scale={[0.005, 0.005, 0.005]} position={[-1.5, 0.8, 0.5]} rotation-y={-Math.PI / 4}> {/* Position top-left, slightly rotated */}
+      <primitive object={clonedScene} />
+      {/* Add a plane for the logo, positioned to act as the phone screen */}
+      <mesh position={[0, 100, 0]} rotation-x={-Math.PI / 2} scale={[100, 100, 1]}> {/* Adjust position and scale relative to phone model */}
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={logoTexture} transparent={true} />
+      </mesh>
+    </group>
   );
 }
 
 export function Hero3DAnimation() {
   useGLTF.preload('/models/car/scene.gltf');
-  useGLTF.preload('/models/earth/scene.gltf'); // Preload Earth model
+  useGLTF.preload('/models/earth/scene.gltf');
+  useGLTF.preload('/models/phone/scene.gltf'); // Preload Phone model
 
   return (
     <Canvas camera={{ position: [0, 0.5, 3], fov: 75 }}>
@@ -116,7 +133,7 @@ export function Hero3DAnimation() {
         <CarModel />
         <Road />
         <EarthModel />
-        <AIAgentModel /> {/* Add the AI Agent model */}
+        <PhoneModel /> {/* Add the Phone model */}
       </Suspense>
     </Canvas>
   );
