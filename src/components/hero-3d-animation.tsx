@@ -10,6 +10,13 @@ function CarModel() {
   const groupRef = useRef<Group>(null!);
   const { scene } = useGLTF('/models/car/scene.gltf'); // Load your GLTF model
 
+  // Explicitly check if scene is loaded before proceeding
+  // This acts as an additional safeguard, though Suspense should ideally handle initial loading
+  if (!scene) {
+    console.warn("CarModel: scene is not yet loaded, returning null.");
+    return null; // Render nothing until scene is available
+  }
+
   // Clone the scene to ensure it's a unique instance for this component
   const clonedScene = useMemo(() => scene.clone(), [scene]);
 
@@ -32,6 +39,9 @@ function CarModel() {
 }
 
 export function Hero3DAnimation() {
+  // Preload the GLTF model to ensure it's fetched and cached as early as possible
+  useGLTF.preload('/models/car/scene.gltf');
+
   return (
     <Canvas camera={{ position: [0, 0, 3], fov: 75 }}>
       <ambientLight intensity={0.8} />
