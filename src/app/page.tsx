@@ -5,7 +5,8 @@ import { FeaturesSection } from "@/components/features-section";
 import { PricingSection } from "@/components/pricing-section";
 import { TestimonialsSection } from "@/components/testimonials-section";
 import { CtaSection } from "@/components/cta-section";
-import { FooterSection } from "@/components/footer-section"; // Import FooterSection
+import { FooterSection } from "@/components/footer-section";
+import { AboutSection } from "@/components/about-section"; // Import AboutSection
 
 export default function Home() {
   return (
@@ -16,9 +17,10 @@ export default function Home() {
         <FeaturesSection />
         <PricingSection />
         <TestimonialsSection />
+        <AboutSection /> {/* Add AboutSection here */}
         <CtaSection />
       </main>
-      <FooterSection /> {/* Add FooterSection here */}
+      <FooterSection />
       <MadeWithDyad />
     </div>
   );
