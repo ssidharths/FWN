@@ -1,0 +1,60 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
+
+export function HeroSection() {
+  return (
+    <section className="relative w-full py-20 md:py-32 lg:py-48 bg-fairgo-dark-background text-white overflow-hidden">
+      <div className="container relative z-10 flex flex-col items-center justify-center text-center px-4 md:px-6">
+        <div className="max-w-4xl space-y-6">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-fairgo-blue drop-shadow-lg animate-neo-float">
+            The Future of Mobility, Powered by AI.
+          </h1>
+          <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+            FAIRGO is the world’s first AI-powered ride-fetching platform that uses intelligent voice calling to book rides instantly.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <Button
+              className={cn(
+                "bg-fairgo-blue hover:bg-fairgo-neon text-white rounded-full px-8 py-3 text-lg font-semibold",
+                "shadow-lg shadow-fairgo-blue/40 hover:shadow-fairgo-neon/60",
+                "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
+              )}
+            >
+              Get Started <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+            <Button
+              variant="outline"
+              className={cn(
+                "border-fairgo-blue text-fairgo-blue hover:bg-fairgo-blue/10 hover:text-fairgo-neon rounded-full px-8 py-3 text-lg font-semibold",
+                "shadow-md shadow-fairgo-blue/20 hover:shadow-fairgo-neon/40",
+                "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
+              )}
+            >
+              Learn More
+            </Button>
+          </div>
+        </div>
+
+        {/* Placeholder for 3D animation / Neo-Morphism elements */}
+        <div className="relative w-full max-w-5xl aspect-video mt-16 md:mt-24 bg-fairgo-dark-background rounded-3xl p-8
+                        shadow-[10px_10px_20px_rgba(0,0,0,0.4),-10px_-10px_20px_rgba(255,255,255,0.05)]
+                        dark:shadow-[10px_10px_20px_rgba(0,0,0,0.6),-10px_-10px_20px_rgba(255,255,255,0.02)]
+                        flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
+          <div className="relative z-10 text-fairgo-neon text-2xl md:text-3xl font-mono animate-pulse">
+            {/* This is where the 3D AI calling + car movement animation would go */}
+            <p>AI-Powered Ride Animation Coming Soon...</p>
+            <p className="text-sm text-gray-400 mt-2">(e.g., Three.js or Lottie)</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Background Neo-Morphism shapes */}
+      <div className="absolute top-1/4 left-1/4 w-48 h-48 bg-fairgo-blue/20 rounded-full mix-blend-lighten filter blur-3xl opacity-30 animate-neo-float"></div>
+      <div className="absolute bottom-1/3 right-1/4 w-64 h-64 bg-fairgo-neon/20 rounded-full mix-blend-lighten filter blur-3xl opacity-30 animate-neo-float animation-delay-2000"></div>
+    </section>
+  );
+}

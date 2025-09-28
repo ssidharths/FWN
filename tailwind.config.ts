@@ -48,7 +48,7 @@ export default {
   				'2': 'hsl(var(--chart-2))',
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
+  				'5': 'hsl(var(--chart-5)'
   			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
@@ -59,7 +59,11 @@ export default {
   				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
   				border: 'hsl(var(--sidebar-border))',
   				ring: 'hsl(var(--sidebar-ring))'
-  			}
+  			},
+            // FAIRGO Custom Colors
+            'fairgo-blue': 'hsl(var(--fairgo-blue))',
+            'fairgo-neon': 'hsl(var(--fairgo-neon))',
+            'fairgo-dark-background': 'hsl(var(--fairgo-dark-background))',
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
@@ -82,11 +86,22 @@ export default {
   				to: {
   					height: '0'
   				}
-  			}
+  			},
+            // Custom keyframes for Neo-Morphism effects
+            'neo-press': {
+                '0%': { transform: 'translateY(0)', boxShadow: '6px 6px 12px rgba(0,0,0,0.2), -6px -6px 12px rgba(255,255,255,0.7)' },
+                '100%': { transform: 'translateY(2px)', boxShadow: '2px 2px 5px rgba(0,0,0,0.2) inset, -2px -2px 5px rgba(255,255,255,0.7) inset' },
+            },
+            'neo-float': {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-10px)' },
+            },
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+            'neo-press': 'neo-press 0.2s ease-out forwards',
+            'neo-float': 'neo-float 3s ease-in-out infinite',
   		}
   	}
   },
