@@ -3,7 +3,8 @@ import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { FeaturesSection } from "@/components/features-section";
 import { PricingSection } from "@/components/pricing-section";
-import { TestimonialsSection } from "@/components/testimonials-section"; // Import TestimonialsSection
+import { TestimonialsSection } from "@/components/testimonials-section";
+import { CtaSection } from "@/components/cta-section"; // Import CtaSection
 
 export default function Home() {
   return (
@@ -13,8 +14,8 @@ export default function Home() {
         <HeroSection />
         <FeaturesSection />
         <PricingSection />
-        <TestimonialsSection /> {/* Add TestimonialsSection here */}
-        {/* Additional sections will go here */}
+        <TestimonialsSection />
+        <CtaSection /> {/* Add CtaSection here */}
       </main>
       <MadeWithDyad />
     </div>
