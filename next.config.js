@@ -1,14 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   webpack: (config) => {
-    if (process.env.NODE_ENV === "development") {
-      config.module.rules.push({
-        test: /\.(jsx|tsx)$/,
-        exclude: /node_modules/,
-        enforce: "pre",
-        use: "@dyad-sh/nextjs-webpack-component-tagger",
-      });
-    }
+    // The @dyad-sh/nextjs-webpack-component-tagger plugin is being removed
+    // as it conflicts with react-three-fiber's custom rendering pipeline.
+    // This plugin is primarily for Dyad's development tooling and is not
+    // essential for the application's functionality.
     return config;
   },
 };
