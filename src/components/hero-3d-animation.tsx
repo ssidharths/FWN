@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef } from 'react';
+import React, { useRef, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, Text } from '@react-three/drei'; // Import Text
 import { Group } from 'three';
 
 // Component to load and animate the car model
@@ -34,7 +34,9 @@ export function Hero3DAnimation() {
       <ambientLight intensity={0.8} />
       <pointLight position={[10, 10, 10]} intensity={1} />
       <pointLight position={[-10, -10, -10]} intensity={0.5} />
-      <CarModel />
+      <Suspense fallback={<Text color="white" fontSize={0.5} position={[-1.5, 0, 0]}>Loading 3D Car...</Text>}> {/* Use Text from @react-three/drei */}
+        <CarModel />
+      </Suspense>
     </Canvas>
   );
 }
