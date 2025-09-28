@@ -1,39 +1,52 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input"; // Import Input for destination
 import { cn } from "@/lib/utils";
-import { Mic, StopCircle, Check, Volume2, MapPin } from "lucide-react";
+import { Mic, StopCircle, Check, Volume2, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 
 type Language = 'english' | 'malayalam' | 'manglish';
 type BookingStep = 'pickup' | 'destination' | 'confirm';
+
+interface LocationData {
+  name: string;
+  coords: [number, number]; // [longitude, latitude]
+}
 
 interface BookingModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+
 export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [currentStep, setCurrentStep] = useState<BookingStep>('pickup');
-  const [pickupLocation, setPickupLocation] = useState("");
-  const [destinationLocation, setDestinationLocation] = useState("");
+  const [pickupLocation, setPickupLocation] = useState<LocationData | null>(null);
+  const [destinationLocation, setDestinationLocation] = useState<LocationData | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState<Language>('english');
   const [confirmationText, setConfirmationText] = useState("");
+  const [destinationInput, setDestinationInput] = useState("");
+  const [destinationSuggestions, setDestinationSuggestions] = useState<LocationData[]>([]);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
       // Reset state when modal closes
       setIsRecording(false);
       setCurrentStep('pickup');
-      setPickupLocation("");
-      setDestinationLocation("");
+      setPickupLocation(null);
+      setDestinationLocation(null);
       setConfirmationText("");
       setSelectedLanguage('english');
+      setDestinationInput("");
+      setDestinationSuggestions([]);
     }
   }, [isOpen]);
 
@@ -56,30 +69,108 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
     }
   };
 
-  const startRecording = () => {
-    setIsRecording(true);
-    setConfirmationText("");
-    toast.info(`Recording for ${currentStep} in ${selectedLanguage}...`);
-    // Simulate recording for 3 seconds
-    setTimeout(() => {
-      stopRecording();
-    }, 3000);
+  const getGeolocation = () => {
+    if (!MAPBOX_ACCESS_TOKEN) {
+      toast.error("Mapbox Access Token is not configured.");
+      return;
+    }
+    if (navigator.geolocation) {
+      setIsRecording(true); // Simulate "listening" while fetching GPS
+      setConfirmationText("");
+      toast.info("Fetching your current location...");
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          try {
+            const response = await fetch(
+              `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${MAPBOX_ACCESS_TOKEN}`
+            );
+            const data = await response.json();
+            if (data.features && data.features.length > 0) {
+              const placeName = data.features[0].place_name;
+              setPickupLocation({ name: placeName, coords: [longitude, latitude] });
+              const confirmationMsg = `Your pickup location is: ${placeName}. Confirm?`;
+              setConfirmationText(confirmationMsg);
+              speakText(confirmationMsg, selectedLanguage);
+              toast.success("Pickup location fetched.");
+            } else {
+              toast.error("Could not determine pickup location.");
+            }
+          } catch (error) {
+            console.error("Error fetching location name:", error);
+            toast.error("Error fetching location name.");
+          } finally {
+            setIsRecording(false);
+          }
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          toast.error("Failed to get GPS location. Please enable location services.");
+          setIsRecording(false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } else {
+      toast.error("Geolocation is not supported by your browser.");
+    }
   };
 
-  const stopRecording = () => {
-    setIsRecording(false);
-    let transcribedText = "";
-    if (currentStep === 'pickup') {
-      transcribedText = selectedLanguage === 'malayalam' ? "കൊച്ചി നഗര കേന്ദ്രം" : "Kochi City Center";
-      setPickupLocation(transcribedText);
-    } else {
-      transcribedText = selectedLanguage === 'malayalam' ? "തിരുവനന്തപുരം വിമാനത്താവളം" : "Trivandrum Airport";
-      setDestinationLocation(transcribedText);
+  const handleDestinationInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setDestinationInput(value);
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
     }
-    const confirmationMsg = `You said: ${transcribedText}. Confirm?`;
+    if (value.length > 2) {
+      searchTimeoutRef.current = setTimeout(() => {
+        fetchDestinationSuggestions(value);
+      }, 500);
+    } else {
+      setDestinationSuggestions([]);
+    }
+  };
+
+  const fetchDestinationSuggestions = async (query: string) => {
+    if (!MAPBOX_ACCESS_TOKEN) {
+      toast.error("Mapbox Access Token is not configured.");
+      return;
+    }
+    try {
+      // Bias results towards pickup location if available
+      const proximity = pickupLocation ? `&proximity=${pickupLocation.coords[0]},${pickupLocation.coords[1]}` : '';
+      const response = await fetch(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_ACCESS_TOKEN}${proximity}&types=place,locality,neighborhood,address`
+      );
+      const data = await response.json();
+      if (data.features && data.features.length > 0) {
+        const suggestions: LocationData[] = data.features.map((feature: any) => ({
+          name: feature.place_name,
+          coords: feature.center, // [longitude, latitude]
+        }));
+
+        // TODO: Implement 20km radius filtering here if needed.
+        // This would involve calculating distance between pickupLocation.coords and each suggestion.coords
+        // and filtering out those outside 20km. For now, we show all relevant suggestions.
+
+        setDestinationSuggestions(suggestions);
+      } else {
+        setDestinationSuggestions([]);
+      }
+    } catch (error) {
+      console.error("Error fetching destination suggestions:", error);
+      toast.error("Error fetching destination suggestions.");
+    }
+  };
+
+  const selectDestination = (suggestion: LocationData) => {
+    setDestinationLocation(suggestion);
+    setDestinationInput(suggestion.name);
+    setDestinationSuggestions([]);
+    const confirmationMsg = `Your destination is: ${suggestion.name}. Confirm?`;
     setConfirmationText(confirmationMsg);
     speakText(confirmationMsg, selectedLanguage);
-    toast.success("Recording stopped. Please confirm.");
+    toast.success("Destination selected.");
   };
 
   const confirmLocation = () => {
@@ -87,22 +178,22 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
       if (pickupLocation) {
         setCurrentStep('destination');
         setConfirmationText("");
-        toast.info("Please speak your destination.");
+        toast.info("Please enter or speak your destination.");
       } else {
-        toast.error("Please record your pickup location first.");
+        toast.error("Please get your pickup location first.");
       }
     } else if (currentStep === 'destination') {
       if (destinationLocation) {
-        toast.success(`Booking confirmed from ${pickupLocation} to ${destinationLocation}!`);
-        speakText(`Booking confirmed from ${pickupLocation} to ${destinationLocation}!`, selectedLanguage);
+        toast.success(`Booking confirmed from ${pickupLocation?.name} to ${destinationLocation?.name}!`);
+        speakText(`Booking confirmed from ${pickupLocation?.name} to ${destinationLocation?.name}!`, selectedLanguage);
         onOpenChange(false); // Close modal on successful booking
       } else {
-        toast.error("Please record your destination location first.");
+        toast.error("Please select your destination location first.");
       }
     }
   };
 
-  const currentSpokenText = currentStep === 'pickup' ? pickupLocation : destinationLocation;
+  const currentSpokenText = currentStep === 'pickup' ? pickupLocation?.name : destinationLocation?.name;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -111,7 +202,7 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
         <DialogHeader>
           <DialogTitle className="text-fairgo-neon text-2xl font-bold">AI Agent Booking</DialogTitle>
           <DialogDescription className="text-gray-400">
-            Speak your pickup and destination locations.
+            Use voice or text to book your ride.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -130,63 +221,92 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-gray-300">
-              {currentStep === 'pickup' ? "Pickup Location" : "Destination Location"}
-            </Label>
-            <div className="relative flex items-center justify-center p-4 rounded-xl bg-fairgo-dark-background border border-fairgo-blue/30
-                            shadow-[inset_2px_2px_5px_rgba(0,0,0,0.3),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]">
-              {isRecording ? (
-                <div className="flex items-center space-x-2 text-fairgo-neon animate-pulse">
-                  <Mic className="h-6 w-6" />
-                  <span>Listening...</span>
-                </div>
-              ) : (
-                <div className="flex items-center space-x-2 text-gray-400">
-                  <MapPin className="h-6 w-6" />
-                  <span>{currentSpokenText || `Speak your ${currentStep} location`}</span>
-                </div>
+          {currentStep === 'pickup' && (
+            <div className="space-y-2">
+              <Label className="text-gray-300">Pickup Location</Label>
+              <div className="relative flex items-center justify-center p-4 rounded-xl bg-fairgo-dark-background border border-fairgo-blue/30
+                              shadow-[inset_2px_2px_5px_rgba(0,0,0,0.3),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]">
+                {isRecording ? (
+                  <div className="flex items-center space-x-2 text-fairgo-neon animate-pulse">
+                    <Mic className="h-6 w-6" />
+                    <span>Getting GPS...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center space-x-2 text-gray-400">
+                    <MapPin className="h-6 w-6" />
+                    <span>{pickupLocation?.name || "Click 'Get GPS' to find your location"}</span>
+                  </div>
+                )}
+              </div>
+              {confirmationText && (
+                <p className="text-center text-gray-400 text-sm mt-2 flex items-center justify-center">
+                  <Volume2 className="h-4 w-4 mr-2 text-fairgo-neon" /> {confirmationText}
+                </p>
               )}
             </div>
-            {confirmationText && (
-              <p className="text-center text-gray-400 text-sm mt-2 flex items-center justify-center">
-                <Volume2 className="h-4 w-4 mr-2 text-fairgo-neon" /> {confirmationText}
-              </p>
-            )}
-          </div>
+          )}
+
+          {currentStep === 'destination' && (
+            <div className="space-y-2">
+              <Label htmlFor="destination" className="text-gray-300">Destination Location</Label>
+              <div className="relative">
+                <Input
+                  id="destination"
+                  type="text"
+                  placeholder="Enter your destination"
+                  value={destinationInput}
+                  onChange={handleDestinationInputChange}
+                  className="mt-2 bg-fairgo-dark-background border-fairgo-blue/30 text-white
+                             shadow-[inset_2px_2px_5px_rgba(0,0,0,0.3),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]
+                             focus:ring-fairgo-neon focus:border-fairgo-neon"
+                />
+                {destinationSuggestions.length > 0 && (
+                  <div className="absolute z-10 w-full bg-fairgo-dark-background border border-fairgo-blue/30 rounded-md mt-1
+                                  shadow-lg max-h-48 overflow-y-auto">
+                    {destinationSuggestions.map((suggestion, index) => (
+                      <div
+                        key={index}
+                        className="p-3 text-gray-300 hover:bg-fairgo-blue/20 cursor-pointer flex items-center space-x-2"
+                        onClick={() => selectDestination(suggestion)}
+                      >
+                        <MapPin className="h-4 w-4 text-fairgo-neon" />
+                        <span>{suggestion.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {confirmationText && (
+                <p className="text-center text-gray-400 text-sm mt-2 flex items-center justify-center">
+                  <Volume2 className="h-4 w-4 mr-2 text-fairgo-neon" /> {confirmationText}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="flex justify-center gap-4 mt-4">
-            {!isRecording ? (
+            {currentStep === 'pickup' && (
               <Button
-                onClick={startRecording}
+                onClick={getGeolocation}
+                disabled={isRecording}
                 className={cn(
                   "bg-fairgo-blue hover:bg-fairgo-neon text-white rounded-full px-6 py-2 text-lg font-semibold",
                   "shadow-lg shadow-fairgo-blue/40 hover:shadow-fairgo-neon/60",
-                  "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
+                  "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press",
+                  isRecording && "opacity-50 cursor-not-allowed"
                 )}
               >
-                <Mic className="mr-2 h-5 w-5" /> Start Recording
-              </Button>
-            ) : (
-              <Button
-                onClick={stopRecording}
-                className={cn(
-                  "bg-destructive hover:bg-red-700 text-white rounded-full px-6 py-2 text-lg font-semibold",
-                  "shadow-lg shadow-destructive/40 hover:shadow-red-700/60",
-                  "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
-                )}
-              >
-                <StopCircle className="mr-2 h-5 w-5" /> Stop Recording
+                <MapPin className="mr-2 h-5 w-5" /> {isRecording ? "Getting GPS..." : "Get GPS"}
               </Button>
             )}
             <Button
               onClick={confirmLocation}
-              disabled={!currentSpokenText}
+              disabled={currentStep === 'pickup' ? !pickupLocation : !destinationLocation}
               className={cn(
                 "bg-fairgo-neon hover:bg-fairgo-blue text-fairgo-dark-background rounded-full px-6 py-2 text-lg font-semibold",
                 "shadow-lg shadow-fairgo-neon/40 hover:shadow-fairgo-blue/60",
                 "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press",
-                !currentSpokenText && "opacity-50 cursor-not-allowed"
+                (currentStep === 'pickup' ? !pickupLocation : !destinationLocation) && "opacity-50 cursor-not-allowed"
               )}
             >
               <Check className="mr-2 h-5 w-5" /> Confirm
