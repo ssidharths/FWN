@@ -3,7 +3,7 @@
 import React, { useRef, Suspense, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, Text } from '@react-three/drei';
-import { Group } from 'three';
+import { Group, Mesh } from 'three'; // Import Mesh for the sphere
 
 // Component to load and animate the car model
 function CarModel() {
@@ -42,6 +42,25 @@ function CarModel() {
   );
 }
 
+// Component for the pulsating AI sphere
+function AIPulsingSphere() {
+  const meshRef = useRef<Mesh>(null!);
+  useFrame((state) => {
+    if (meshRef.current) {
+      const scale = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.1; // Pulsating effect
+      meshRef.current.scale.set(scale, scale, scale);
+      meshRef.current.rotation.y += 0.01; // Subtle rotation
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} position={[1.5, 0.5, 0]}> {/* Position near the car */}
+      <sphereGeometry args={[0.3, 32, 32]} />
+      <meshStandardMaterial emissive="#8A2BE2" emissiveIntensity={1.5} color="#8A2BE2" /> {/* Neon color, glowing */}
+    </mesh>
+  );
+}
+
 export function Hero3DAnimation() {
   // Preload the GLTF model to ensure it's fetched and cached as early as possible
   useGLTF.preload('/models/car/scene.gltf');
@@ -53,6 +72,7 @@ export function Hero3DAnimation() {
       <pointLight position={[-10, -10, -10]} intensity={0.5} />
       <Suspense fallback={<Text color="white" fontSize={0.5} position={[-1.5, 0, 0]}>Loading 3D Car...</Text>}>
         <CarModel />
+        <AIPulsingSphere /> {/* Add the AI sphere */}
       </Suspense>
     </Canvas>
   );
