@@ -3,7 +3,7 @@
 import React, { useRef, Suspense, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, Text } from '@react-three/drei';
-import { Group, Mesh } from 'three';
+import { Group, Mesh, MeshStandardMaterial } from 'three'; // Import MeshStandardMaterial
 
 // Component to load and animate the car model
 function CarModel() {
@@ -82,6 +82,27 @@ function EarthModel() {
   );
 }
 
+// Component for the AI Agent (Robot)
+function AIAgentModel() {
+  const meshRef = useRef<Mesh>(null!);
+  useFrame((state) => {
+    if (meshRef.current) {
+      // Subtle floating motion
+      meshRef.current.position.y = 0.5 + Math.sin(state.clock.elapsedTime * 3) * 0.05;
+      // Pulsating emissive light to simulate "talking" or activity
+      const emissiveIntensity = 1 + Math.sin(state.clock.elapsedTime * 5) * 0.5;
+      (meshRef.current.material as MeshStandardMaterial).emissiveIntensity = emissiveIntensity; // Use imported MeshStandardMaterial
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} position={[1.5, 0.5, 0.5]}> {/* Position near the car */}
+      <capsuleGeometry args={[0.15, 0.5, 8, 16]} /> {/* A capsule shape for the agent */}
+      <meshStandardMaterial color="#00FFFF" emissive="#00FFFF" emissiveIntensity={1} /> {/* Cyan/Neon color */}
+    </mesh>
+  );
+}
+
 export function Hero3DAnimation() {
   useGLTF.preload('/models/car/scene.gltf');
   useGLTF.preload('/models/earth/scene.gltf'); // Preload Earth model
@@ -94,7 +115,8 @@ export function Hero3DAnimation() {
       <Suspense fallback={<Text color="white" fontSize={0.5} position={[-1.5, 0, 0]}>Loading 3D Assets...</Text>}>
         <CarModel />
         <Road />
-        <EarthModel /> {/* Add the Earth model */}
+        <EarthModel />
+        <AIAgentModel /> {/* Add the AI Agent model */}
       </Suspense>
     </Canvas>
   );
