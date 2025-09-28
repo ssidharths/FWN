@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useRef, Suspense, useMemo } from 'react';
-import { Canvas, useFrame, useLoader } from '@react-three/fiber'; // Import useLoader
+import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { useGLTF, Text } from '@react-three/drei';
-import { Group, Mesh, MeshStandardMaterial, TextureLoader } from 'three'; // Import TextureLoader
+import { Group, Mesh, MeshStandardMaterial, TextureLoader } from 'three';
 
 // Component to load and animate the car model
 function CarModel() {
@@ -76,7 +76,7 @@ function EarthModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.008, 0.008, 0.008]} position={[-2.8, 1.5, -1]}> {/* Adjusted scale and position to make space for phone */}
+    <group ref={groupRef} scale={[0.1, 0.1, 0.1]} position={[-1.5, 1, -1]}> {/* Increased scale and adjusted position for visibility */}
       <primitive object={clonedScene} />
     </group>
   );
@@ -108,7 +108,7 @@ function PhoneModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.005, 0.005, 0.005]} position={[-1.5, 0.8, 0.5]} rotation-y={-Math.PI / 4}> {/* Position top-left, slightly rotated */}
+    <group ref={groupRef} scale={[0.1, 0.1, 0.1]} position={[-0.5, 0.5, 0.5]} rotation-y={-Math.PI / 4}> {/* Increased scale and adjusted position */}
       <primitive object={clonedScene} />
       {/* Add a plane for the logo, positioned to act as the phone screen */}
       <mesh position={[0, 100, 0]} rotation-x={-Math.PI / 2} scale={[100, 100, 1]}> {/* Adjust position and scale relative to phone model */}
