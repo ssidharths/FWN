@@ -1,7 +1,8 @@
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
-import { FeaturesSection } from "@/components/features-section"; // Import FeaturesSection
+import { FeaturesSection } from "@/components/features-section";
+import { PricingSection } from "@/components/pricing-section"; // Import PricingSection
 
 export default function Home() {
   return (
@@ -9,7 +10,8 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
-        <FeaturesSection /> {/* Add FeaturesSection here */}
+        <FeaturesSection />
+        <PricingSection /> {/* Add PricingSection here */}
         {/* Additional sections will go here */}
       </main>
       <MadeWithDyad />
