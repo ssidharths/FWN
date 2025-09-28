@@ -2,31 +2,39 @@
 
 import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Mesh } from 'three';
+import { useGLTF } from '@react-three/drei';
+import { Group } from 'three';
 
-// A simple rotating cube component
-function RotatingCube() {
-  const meshRef = useRef<Mesh>(null!);
-  useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += 0.01;
-      meshRef.current.rotation.y += 0.01;
+// Component to load and animate the car model
+function CarModel() {
+  const groupRef = useRef<Group>(null!);
+  const { scene } = useGLTF('/models/car/scene.gltf'); // Load your GLTF model
+
+  // Animation logic
+  useFrame((state) => {
+    if (groupRef.current) {
+      // Rotate the car slightly
+      groupRef.current.rotation.y += 0.005;
+
+      // Make it float subtly
+      groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.1;
     }
   });
+
   return (
-    <mesh ref={meshRef}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="#8A2BE2" /> {/* FAIRGO Neon color */}
-    </mesh>
+    <group ref={groupRef} dispose={null} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]}>
+      <primitive object={scene} />
+    </group>
   );
 }
 
 export function Hero3DAnimation() {
   return (
-    <Canvas camera={{ position: [0, 0, 3] }}>
-      <ambientLight intensity={0.5} />
-      <pointLight position={[10, 10, 10]} />
-      <RotatingCube />
+    <Canvas camera={{ position: [0, 0, 3], fov: 75 }}>
+      <ambientLight intensity={0.8} />
+      <pointLight position={[10, 10, 10]} intensity={1} />
+      <pointLight position={[-10, -10, -10]} intensity={0.5} />
+      <CarModel />
     </Canvas>
   );
 }
