@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
-import { Hero3DAnimation } from "./hero-3d-animation"; // Import the new 3D component
+import { Hero3DAnimation } from "./hero-3d-animation";
+import { HudOverlay } from "./hud-overlay"; // Import the new HUD component
 
 export function HeroSection() {
   return (
@@ -48,6 +49,7 @@ export function HeroSection() {
           <div className="relative z-10 w-full h-full">
             <Hero3DAnimation /> {/* Our 3D animation component */}
           </div>
+          <HudOverlay /> {/* Add the HUD overlay here */}
         </div>
       </div>
 
