@@ -19,9 +19,11 @@ function CarModel() {
 
   useFrame((state) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += 0.005;
-      // Subtle vertical movement for a more dynamic feel, less "floating"
-      groupRef.current.position.y = -0.5 + Math.sin(state.clock.elapsedTime * 1) * 0.05;
+      // Removed rotation.y to make it look like it's moving straight
+      // groupRef.current.rotation.y += 0.005;
+
+      // Subtle vertical movement for a more dynamic feel, simulating road bumps
+      groupRef.current.position.y = -0.5 + Math.sin(state.clock.elapsedTime * 5) * 0.02; // Faster, smaller bounce
     }
   });
 
