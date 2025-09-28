@@ -6,7 +6,8 @@ import { PricingSection } from "@/components/pricing-section";
 import { TestimonialsSection } from "@/components/testimonials-section";
 import { CtaSection } from "@/components/cta-section";
 import { FooterSection } from "@/components/footer-section";
-import { AboutSection } from "@/components/about-section"; // Import AboutSection
+import { AboutSection } from "@/components/about-section";
+import { ContactSection } from "@/components/contact-section"; // Import ContactSection
 
 export default function Home() {
   return (
@@ -17,7 +18,8 @@ export default function Home() {
         <FeaturesSection />
         <PricingSection />
         <TestimonialsSection />
-        <AboutSection /> {/* Add AboutSection here */}
+        <AboutSection />
+        <ContactSection /> {/* Add ContactSection here */}
         <CtaSection />
       </main>
       <FooterSection />
