@@ -46,9 +46,9 @@ function Road() {
   });
 
   return (
-    <mesh ref={meshRef} rotation-x={-Math.PI / 2} rotation-y={Math.PI / 2} position={[0, -0.7, 0]}> {/* Rotate road to align with sideways car */}
+    <mesh ref={meshRef} rotation-x={-Math.PI / 2} rotation-y={Math.PI / 2} position={[0, -0.6, 0]}> {/* Adjusted Y position slightly up, and rotation-y for sideways car */}
       <planeGeometry args={[10, 10, 10, 10]} />
-      <meshStandardMaterial color="#222222" /> {/* Dark road color */}
+      <meshStandardMaterial color="#AAAAAA" /> {/* Temporarily brighter for visibility */}
     </mesh>
   );
 }
