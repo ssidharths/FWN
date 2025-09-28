@@ -53,37 +53,48 @@ function Road() {
   );
 }
 
-// Component for the pulsating AI sphere
-function AIPulsingSphere() {
-  const meshRef = useRef<Mesh>(null!);
-  useFrame((state) => {
-    if (meshRef.current) {
-      const scale = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.1;
-      meshRef.current.scale.set(scale, scale, scale);
-      meshRef.current.rotation.y += 0.01;
+// Component for the 3D Earth model
+function EarthModel() {
+  const groupRef = useRef<Group>(null!);
+  const { scene } = useGLTF('/models/earth/scene.gltf');
+
+  const clonedScene = useMemo(() => {
+    if (scene) {
+      return scene.clone();
+    }
+    return null;
+  }, [scene]);
+
+  useFrame(() => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y += 0.002; // Subtle rotation
     }
   });
 
+  if (!clonedScene) {
+    return null;
+  }
+
   return (
-    <mesh ref={meshRef} position={[0, 0.2, 1.5]}> {/* Adjusted position to be beside the sideways car */}
-      <sphereGeometry args={[0.3, 32, 32]} />
-      <meshStandardMaterial emissive="#8A2BE2" emissiveIntensity={1.5} color="#8A2BE2" />
-    </mesh>
+    <group ref={groupRef} scale={[0.005, 0.005, 0.005]} position={[-2, 1.5, 0]}> {/* Position top-left */}
+      <primitive object={clonedScene} />
+    </group>
   );
 }
 
 export function Hero3DAnimation() {
   useGLTF.preload('/models/car/scene.gltf');
+  useGLTF.preload('/models/earth/scene.gltf'); // Preload Earth model
 
   return (
-    <Canvas camera={{ position: [0, 0.5, 3], fov: 75 }}> {/* Adjust camera position slightly */}
+    <Canvas camera={{ position: [0, 0.5, 3], fov: 75 }}>
       <ambientLight intensity={0.8} />
       <pointLight position={[10, 10, 10]} intensity={1} />
       <pointLight position={[-10, -10, -10]} intensity={0.5} />
-      <Suspense fallback={<Text color="white" fontSize={0.5} position={[-1.5, 0, 0]}>Loading 3D Car...</Text>}>
+      <Suspense fallback={<Text color="white" fontSize={0.5} position={[-1.5, 0, 0]}>Loading 3D Assets...</Text>}>
         <CarModel />
         <Road />
-        <AIPulsingSphere />
+        <EarthModel /> {/* Add the Earth model */}
       </Suspense>
     </Canvas>
   );
