@@ -96,12 +96,17 @@ export default {
                 '0%, 100%': { transform: 'translateY(0)' },
                 '50%': { transform: 'translateY(-10px)' },
             },
+            'highway-scroll': { // New keyframe for highway background
+                '0%': { backgroundPosition: '0% 50%' },
+                '100%': { backgroundPosition: '100% 50%' },
+            },
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
             'neo-press': 'neo-press 0.2s ease-out forwards',
             'neo-float': 'neo-float 3s ease-in-out infinite',
+            'highway-scroll': 'highway-scroll 60s linear infinite', // Apply to the background
   		}
   	}
   },

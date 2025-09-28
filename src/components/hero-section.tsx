@@ -45,6 +45,13 @@ export function HeroSection() {
                         shadow-[10px_10px_20px_rgba(0,0,0,0.4),-10px_-10px_20px_rgba(255,255,255,0.05)]
                         dark:shadow-[10px_10px_20px_rgba(0,0,0,0.6),-10px_-10px_20px_rgba(255,255,255,0.02)]
                         flex items-center justify-center overflow-hidden">
+          {/* Blurred Highway Background */}
+          <div className="absolute inset-0 rounded-3xl opacity-70 blur-lg animate-highway-scroll"
+               style={{
+                 backgroundImage: 'linear-gradient(to right, #1a202c, #2d3748, #1a202c)', // Dark gradient for highway
+                 backgroundSize: '200% 100%', // Make it wider than container for scrolling
+               }}>
+          </div>
           <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
           <div className="relative z-10 w-full h-full">
             <Hero3DAnimation /> {/* Our 3D animation component */}

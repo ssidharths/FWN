@@ -29,7 +29,7 @@ function CarModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]} rotation-y={Math.PI / 2}> {/* Rotate 90 degrees for sideways view */}
+    <group ref={groupRef} scale={[0.3, 0.3, 0.3]} position={[0, -0.5, 0]} rotation-y={Math.PI / 2}> {/* Reduced scale */}
       <primitive object={clonedScene} />
     </group>
   );
