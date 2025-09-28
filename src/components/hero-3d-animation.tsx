@@ -29,7 +29,7 @@ function CarModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.3, 0.3, 0.3]} position={[0, -0.5, 0]} rotation-y={Math.PI / 2}> {/* Reduced scale */}
+    <group ref={groupRef} scale={[0.3, 0.3, 0.3]} position={[0, -0.5, 0]} rotation-y={Math.PI / 2}> {/* Car is sideways */}
       <primitive object={clonedScene} />
     </group>
   );
@@ -40,13 +40,13 @@ function Road() {
   const meshRef = useRef<Mesh>(null!);
   useFrame((state) => {
     if (meshRef.current) {
-      // Move the road backward to simulate forward movement
-      meshRef.current.position.z = (state.clock.elapsedTime * 2) % 4; // Loop every 4 units
+      // Move the road along the X-axis to simulate forward movement for a sideways car
+      meshRef.current.position.x = (state.clock.elapsedTime * 2) % 4; // Loop every 4 units
     }
   });
 
   return (
-    <mesh ref={meshRef} rotation-x={-Math.PI / 2} position={[0, -0.7, 0]}>
+    <mesh ref={meshRef} rotation-x={-Math.PI / 2} rotation-y={Math.PI / 2} position={[0, -0.7, 0]}> {/* Rotate road to align with sideways car */}
       <planeGeometry args={[10, 10, 10, 10]} />
       <meshStandardMaterial color="#222222" /> {/* Dark road color */}
     </mesh>
@@ -76,7 +76,7 @@ function EarthModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.005, 0.005, 0.005]} position={[-2, 1.5, 0]}> {/* Position top-left */}
+    <group ref={groupRef} scale={[0.01, 0.01, 0.01]} position={[-2.5, 1.8, -1]}> {/* Increased scale and adjusted position for visibility */}
       <primitive object={clonedScene} />
     </group>
   );
