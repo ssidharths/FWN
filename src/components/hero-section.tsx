@@ -1,12 +1,16 @@
 "use client";
 
+import React, { useState } from "react"; // Import useState
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { Hero3DAnimation } from "./hero-3d-animation";
-import { HudOverlay } from "./hud-overlay"; // Import the new HUD component
+import { HudOverlay } from "./hud-overlay";
+import { BookingModal } from "./booking-modal"; // Import BookingModal
 
 export function HeroSection() {
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+
   return (
     <section className="relative w-full py-20 md:py-32 lg:py-48 bg-fairgo-dark-background text-white overflow-hidden">
       <div className="container relative z-10 flex flex-col items-center justify-center text-center px-4 md:px-6">
@@ -19,13 +23,14 @@ export function HeroSection() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
             <Button
+              onClick={() => setIsBookingModalOpen(true)} // Open modal on click
               className={cn(
                 "bg-fairgo-blue hover:bg-fairgo-neon text-white rounded-full px-8 py-3 text-lg font-semibold",
                 "shadow-lg shadow-fairgo-blue/40 hover:shadow-fairgo-neon/60",
                 "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
               )}
             >
-              Get Started <ArrowRight className="ml-2 h-5 w-5" />
+              Call to Book <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
             <Button
               variant="outline"
@@ -63,6 +68,8 @@ export function HeroSection() {
       {/* Background Neo-Morphism shapes */}
       <div className="absolute top-1/4 left-1/4 w-48 h-48 bg-fairgo-blue/20 rounded-full mix-blend-lighten filter blur-3xl opacity-30 animate-neo-float"></div>
       <div className="absolute bottom-1/3 right-1/4 w-64 h-64 bg-fairgo-neon/20 rounded-full mix-blend-lighten filter blur-3xl opacity-30 animate-neo-float animation-delay-2000"></div>
+
+      <BookingModal isOpen={isBookingModalOpen} onOpenChange={setIsBookingModalOpen} />
     </section>
   );
 }
