@@ -19,9 +19,6 @@ function CarModel() {
 
   useFrame((state) => {
     if (groupRef.current) {
-      // Removed rotation.y to make it look like it's moving straight
-      // groupRef.current.rotation.y += 0.005;
-
       // Subtle vertical movement for a more dynamic feel, simulating road bumps
       groupRef.current.position.y = -0.5 + Math.sin(state.clock.elapsedTime * 5) * 0.02; // Faster, smaller bounce
     }
@@ -32,7 +29,7 @@ function CarModel() {
   }
 
   return (
-    <group ref={groupRef} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]}>
+    <group ref={groupRef} scale={[0.5, 0.5, 0.5]} position={[0, -0.5, 0]} rotation-y={Math.PI / 2}> {/* Rotate 90 degrees for sideways view */}
       <primitive object={clonedScene} />
     </group>
   );
@@ -68,7 +65,7 @@ function AIPulsingSphere() {
   });
 
   return (
-    <mesh ref={meshRef} position={[1.5, 0.2, 0]}> {/* Position near the car, slightly above */}
+    <mesh ref={meshRef} position={[0, 0.2, 1.5]}> {/* Adjusted position to be beside the sideways car */}
       <sphereGeometry args={[0.3, 32, 32]} />
       <meshStandardMaterial emissive="#8A2BE2" emissiveIntensity={1.5} color="#8A2BE2" />
     </mesh>
