@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
+import { Hero3DAnimation } from "./hero-3d-animation"; // Import the new 3D component
 
 export function HeroSection() {
   return (
@@ -38,16 +39,14 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Placeholder for 3D animation / Neo-Morphism elements */}
+        {/* 3D Animation Integration */}
         <div className="relative w-full max-w-5xl aspect-video mt-16 md:mt-24 bg-fairgo-dark-background rounded-3xl p-8
                         shadow-[10px_10px_20px_rgba(0,0,0,0.4),-10px_-10px_20px_rgba(255,255,255,0.05)]
                         dark:shadow-[10px_10px_20px_rgba(0,0,0,0.6),-10px_-10px_20px_rgba(255,255,255,0.02)]
                         flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
-          <div className="relative z-10 text-fairgo-neon text-2xl md:text-3xl font-mono animate-pulse">
-            {/* This is where the 3D AI calling + car movement animation would go */}
-            <p>AI-Powered Ride Animation Coming Soon...</p>
-            <p className="text-sm text-gray-400 mt-2">(e.g., Three.js or Lottie)</p>
+          <div className="relative z-10 w-full h-full">
+            <Hero3DAnimation /> {/* Our 3D animation component */}
           </div>
         </div>
       </div>
