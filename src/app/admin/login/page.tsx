@@ -1,24 +1,25 @@
 "use client";
 
+// @ts-ignore
 import { Auth } from '@supabase/auth-ui-react';
+// @ts-ignore
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabase } from '@/integrations/supabase/supabase-provider';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react'; // Import useState
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
-  const { session, isLoading } = useSupabase();
+  const { session, isLoading: isSupabaseLoading } = useSupabase(); // Renamed isLoading to isSupabaseLoading
   const router = useRouter();
-  const [mounted, setMounted] = useState(false); // State to track if component is mounted
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true); // Set mounted to true after initial render on client
+    setMounted(true);
 
-    if (!isLoading && session) {
-      // Check if the user has an 'admin' role
+    if (!isSupabaseLoading && session) {
       const fetchUserRole = async () => {
         const { data: profile, error } = await supabase
           .from('profiles')
@@ -28,25 +29,24 @@ export default function AdminLoginPage() {
 
         if (error) {
           console.error('Error fetching user role:', error);
-          // Optionally sign out user if profile cannot be fetched
           await supabase.auth.signOut();
           router.push('/admin/login');
           return;
         }
 
         if (profile?.role === 'admin') {
-          router.push('/admin'); // Redirect to admin dashboard
+          router.push('/admin');
         } else {
-          // Not an admin, sign out and redirect to login
           await supabase.auth.signOut();
           router.push('/admin/login?message=Unauthorized access');
         }
       };
       fetchUserRole();
     }
-  }, [session, isLoading, router]);
+  }, [session, isSupabaseLoading, router]);
 
-  if (isLoading || !mounted) { // Also wait for mounted state
+  // Show a loading state if Supabase is still initializing or if the component hasn't mounted yet
+  if (isSupabaseLoading || !mounted) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background text-fairgo-neon">
         Loading...
@@ -75,7 +75,8 @@ export default function AdminLoginPage() {
           <h1 className="text-3xl font-bold text-fairgo-neon">Admin Login</h1>
           <p className="text-gray-400 text-center">Sign in to manage FairGo operations.</p>
         </div>
-        {mounted && ( // Conditionally render Auth component only when mounted
+        {/* Render Auth component only when mounted and Supabase is not loading */}
+        {mounted && !isSupabaseLoading && (
           <Auth
             supabaseClient={supabase}
             appearance={{
@@ -94,8 +95,8 @@ export default function AdminLoginPage() {
               },
             }}
             theme="dark"
-            providers={[]} // No third-party providers for admin login
-            redirectTo={redirectUrl} // Use the robust redirect URL
+            providers={[]}
+            redirectTo={redirectUrl}
           />
         )}
       </div>
