@@ -28,7 +28,7 @@ export function ContactSection() {
               <Mail className="h-6 w-6 text-fairgo-blue flex-shrink-0" />
               <div>
                 <p className="text-gray-300 font-semibold">Email Us</p>
-                <a href="mailto:info@fairgo.com" className="text-gray-400 hover:text-fairgo-neon transition-colors">info@fairgo.com</a>
+                <a href="mailto:info@fairgo.in" className="text-gray-400 hover:text-fairgo-neon transition-colors">info@fairgo.in</a>
               </div>
             </div>
             <div className="flex items-center space-x-4 text-left">
@@ -42,7 +42,7 @@ export function ContactSection() {
               <MapPin className="h-6 w-6 text-fairgo-blue flex-shrink-0" />
               <div>
                 <p className="text-gray-300 font-semibold">Our Office</p>
-                <p className="text-gray-400">123 AI Tech Park, Infopark, Kochi, Kerala, India</p>
+                <p className="text-gray-400">Technopark, Thiruvananthapuram, Kerala, India 695581</p>
               </div>
             </div>
           </div>
