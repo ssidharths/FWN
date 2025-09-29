@@ -46,10 +46,27 @@ export function PartnerForm() {
 
   const partnerType = form.watch("partnerType");
 
-  const onSubmit = (data: PartnerFormValues) => {
-    console.log("Partnership Application Submitted:", data);
-    toast.success("Your partnership application has been submitted successfully!");
-    form.reset();
+  const onSubmit = async (data: PartnerFormValues) => {
+    try {
+      const response = await fetch('/api/partner-inquiry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        toast.success("Your partnership application has been submitted successfully!");
+        form.reset();
+      } else {
+        const errorData = await response.json();
+        toast.error(errorData.message || "Failed to submit partnership application. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting partnership form:", error);
+      toast.error("An unexpected error occurred. Please try again later.");
+    }
   };
 
   const inputClasses = "mt-2 bg-fairgo-dark-background border-fairgo-blue/30 text-white shadow-[inset_2px_2px_5px_rgba(0,0,0,0.3),inset_-2px_-2px_5px_rgba(255,255,255,0.05)] focus:ring-fairgo-neon focus:border-fairgo-neon";
