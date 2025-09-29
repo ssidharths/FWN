@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { GeistSans } from 'geist/font/sans'; // Correct import for Geist Sans
-import { GeistMono } from 'geist/font/mono'; // Correct import for Geist Mono
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { SupabaseProvider } from "@/integrations/supabase/supabase-provider"; // Import SupabaseProvider
 
-// Assign the imported font objects directly
 const geistSans = GeistSans;
 const geistMono = GeistMono;
 
@@ -23,7 +23,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-fairgo-dark-background`}
       >
-        {children}
+        <SupabaseProvider>
+          {children}
+        </SupabaseProvider>
         <Toaster />
       </body>
     </html>
