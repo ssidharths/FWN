@@ -1,4 +1,3 @@
-import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { FeaturesSection } from "@/components/features-section";
@@ -24,7 +23,7 @@ export default function Home() {
         <CtaSection />
       </main>
       <FooterSection />
-      <MadeWithDyad />
+      {/* <MadeWithDyad /> Removed MadeWithDyad */}
     </div>
   );
 }
