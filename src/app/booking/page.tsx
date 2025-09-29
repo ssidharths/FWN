@@ -36,6 +36,20 @@ interface Driver {
   };
 }
 
+// Define interface for raw driver data from Supabase
+interface RawDriver {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  rating: number;
+  vehicle_model: string;
+  vehicle_plate: string;
+  location: {
+    type: string;
+    coordinates: [number, number]; // [longitude, latitude]
+  } | null;
+}
+
 const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
 export default function BookingPage() {
@@ -95,11 +109,11 @@ export default function BookingPage() {
         setError('Failed to load drivers.');
         toast.error('Failed to load drivers.');
       } else {
-        const formattedDrivers: Driver[] = data.map(driver => ({
+        const formattedDrivers: Driver[] = (data as RawDriver[]).map(driver => ({ // Cast data to RawDriver[]
           ...driver,
           location: {
-            latitude: driver.location?.coordinates[1],
-            longitude: driver.location?.coordinates[0],
+            latitude: driver.location?.coordinates[1] || 0, // Provide default if null
+            longitude: driver.location?.coordinates[0] || 0, // Provide default if null
           },
         }));
         setDrivers(formattedDrivers);
