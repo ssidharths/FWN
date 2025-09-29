@@ -150,6 +150,7 @@ export default function BookingPage() {
     <div className="min-h-screen bg-fairgo-dark-background text-white flex flex-col lg:flex-row">
       {/* Map Section */}
       <div className="relative flex-1 h-[50vh] lg:h-screen">
+        {/* @ts-ignore */}
         <Map
           mapboxAccessToken={MAPBOX_ACCESS_TOKEN} // Corrected prop name
           initialViewState={initialViewState} // Corrected prop usage

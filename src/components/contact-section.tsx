@@ -15,7 +15,7 @@ export function ContactSection() {
           Get in Touch
         </h2>
         <p className="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-16">
-          Have questions or want to learn more about FAIRGO? We'd love to hear from you!
+          Have questions or want to learn more about FAIRGO in Kerala? We'd love to hear from you!
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
@@ -35,14 +35,14 @@ export function ContactSection() {
               <Phone className="h-6 w-6 text-fairgo-blue flex-shrink-0" />
               <div>
                 <p className="text-gray-300 font-semibold">Call Us</p>
-                <a href="tel:+1234567890" className="text-gray-400 hover:text-fairgo-neon transition-colors">+1 (234) 567-890</a>
+                <a href="tel:+919876543210" className="text-gray-400 hover:text-fairgo-neon transition-colors">+91 98765 43210</a>
               </div>
             </div>
             <div className="flex items-center space-x-4 text-left">
               <MapPin className="h-6 w-6 text-fairgo-blue flex-shrink-0" />
               <div>
                 <p className="text-gray-300 font-semibold">Our Office</p>
-                <p className="text-gray-400">123 AI Mobility Lane, Future City, FG 98765</p>
+                <p className="text-gray-400">123 AI Tech Park, Infopark, Kochi, Kerala, India</p>
               </div>
             </div>
           </div>
