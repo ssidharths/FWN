@@ -59,27 +59,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* 3D Animation Integration */}
-        <div className="relative w-full max-w-5xl aspect-video mt-12 md:mt-16 lg:mt-20 bg-fairgo-dark-background rounded-3xl p-8 {/* Adjusted top margin */}
-                        shadow-[10px_10px_20px_rgba(0,0,0,0.4),-10px_-10px_20px_rgba(255,255,255,0.05)]
-                        dark:shadow-[10px_10px_20px_rgba(0,0,0,0.6),-10px_-10px_20px_rgba(255,255,255,0.02)]
-                        flex items-center justify-center overflow-hidden">
-          {/* Blurred Highway Background */}
-          <div className="absolute inset-0 rounded-3xl opacity-70 blur-lg animate-highway-scroll"
-               style={{
-                 backgroundImage: 'linear-gradient(to right, #1a202c, #2d3748, #1a202c)',
-                 backgroundSize: '200% 100%',
-               }}>
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
-          <div className="relative z-10 w-full h-full">
-            {/* <Hero3DAnimation /> Temporarily removed */}
-            <p className="text-fairgo-neon text-2xl md:text-3xl font-mono animate-pulse">
-              3D Animation Temporarily Disabled
-            </p>
-          </div>
-          {/* <HudOverlay /> Temporarily removed */}
-        </div>
+        {/* Removed 3D Animation Integration container */}
       </div>
 
       {/* Background Neo-Morphism shapes */}
