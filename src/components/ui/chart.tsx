@@ -191,11 +191,16 @@ const ChartTooltipContent = React.forwardRef<
   return (
     <div ref={ref} className="grid gap-1.5">
       {payload.map((item: Payload<ValueType, NameType>, index: number) => {
-        const key = `${nameKey || item.name || (item.dataKey ? String(item.dataKey) : "") || "value"}`
-        const name = nameFormatter && item.name !== undefined ? nameFormatter(item.name, item, index) : item.name
+        const resolvedNameKey = nameKey ? String(nameKey) : '';
+        const resolvedItemName = item.name !== undefined && item.name !== null ? String(item.name) : '';
+        const resolvedItemDataKey = item.dataKey ? String(item.dataKey) : '';
+
+        const key = `${resolvedNameKey || resolvedItemName || resolvedItemDataKey || "value"}`;
+        
+        const name = nameFormatter && item.name !== undefined ? nameFormatter(item.name, item, index) : item.name;
         const value = valueFormatter && item.value !== undefined
-          ? valueFormatter(item.value, item.name as NameType, item, index) // Cast item.name to NameType
-          : item.value
+          ? valueFormatter(item.value, item.name as NameType, item, index)
+          : item.value;
 
         if (item.dataKey && item.color) {
           return (
@@ -264,11 +269,15 @@ const ChartLegend = React.forwardRef<
               )}
             >
               {currentPayload.map((item: Payload<ValueType, NameType>, index: number) => {
-                const key = `${nameKey || item.name || (item.dataKey ? String(item.dataKey) : "") || "value"}`
+                const resolvedNameKey = nameKey ? String(nameKey) : '';
+                const resolvedItemName = item.name !== undefined && item.name !== null ? String(item.name) : '';
+                const resolvedItemDataKey = item.dataKey ? String(item.dataKey) : '';
+
+                const key = `${resolvedNameKey || resolvedItemName || resolvedItemDataKey || "value"}`;
 
                 return (
                   <li
-                    key={`item-${index}`}
+                    key={key}
                     onClick={() => {
                       if (item.dataKey) {
                         const currentItemConfig = chartConfig[item.dataKey as keyof typeof chartConfig];
