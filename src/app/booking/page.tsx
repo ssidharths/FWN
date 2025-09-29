@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useRef } from 'react'; // Import useRef
 import { useSearchParams } from 'next/navigation';
+// @ts-ignore
 import mapboxgl from 'mapbox-gl'; // Import mapboxgl directly
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Button } from '@/components/ui/button';
