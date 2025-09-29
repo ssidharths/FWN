@@ -8,6 +8,7 @@ const footerNavLinks = [
   { name: "Features", href: "#features" },
   { name: "Pricing", href: "#pricing" },
   { name: "About Us", href: "#about" },
+  { name: "Partners", href: "/partner" }, // Added Partners link
   { name: "Contact", href: "#contact" },
   { name: "Privacy Policy", href: "#privacy" },
   { name: "Terms of Service", href: "#terms" },
@@ -36,7 +37,7 @@ export function FooterSection() {
         <div className="space-y-4">
           <h3 className="text-xl font-semibold text-fairgo-neon mb-4">Quick Links</h3>
           <nav className="flex flex-col space-y-2">
-            {footerNavLinks.slice(0, 4).map((link) => (
+            {footerNavLinks.slice(0, 5).map((link) => ( // Adjusted slice to include new link
               <Link
                 key={link.name}
                 href={link.href}
@@ -51,7 +52,7 @@ export function FooterSection() {
         <div className="space-y-4">
           <h3 className="text-xl font-semibold text-fairgo-neon mb-4">Legal</h3>
           <nav className="flex flex-col space-y-2">
-            {footerNavLinks.slice(4).map((link) => (
+            {footerNavLinks.slice(5).map((link) => ( // Adjusted slice
               <Link
                 key={link.name}
                 href={link.href}
