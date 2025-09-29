@@ -7,7 +7,7 @@ import {
   type ValueType,
   type NameType,
   type DataKey,
-} from "recharts/types/index" // Corrected import path for Recharts types
+} from "recharts/types/util/types" // Corrected import path for Recharts types
 
 import { cn } from "@/lib/utils"
 
@@ -41,10 +41,11 @@ type ChartConfig = {
 type ChartContextProps = {
   config: ChartConfig
   chartConfig: ChartConfig // Keep for backward compatibility if needed, or remove if not
-  children: React.ReactNode
   setChartConfig: React.Dispatch<React.SetStateAction<ChartConfig>>
   active: boolean | undefined
+  setActive: React.Dispatch<React.SetStateAction<boolean | undefined>>
   payload: Payload<ValueType, NameType>[] | undefined
+  setPayload: React.Dispatch<React.SetStateAction<Payload<ValueType, NameType>[] | undefined>>
 }
 
 const ChartContext = React.createContext<ChartContextProps | undefined>(undefined)
@@ -52,7 +53,7 @@ const ChartContext = React.createContext<ChartContextProps | undefined>(undefine
 function useChart() {
   const context = React.useContext(ChartContext)
   if (!context) {
-    throw new Error("useChart must be used within a <Chart />")
+    throw new Error("useChart must be used within a <ChartContainer />")
   }
   return context
 }
@@ -178,7 +179,9 @@ const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
   ChartTooltipContentProps
 >(({ payload, nameKey, valueFormatter, nameFormatter, chartConfig }, ref) => {
-  const { theme } = useChart() // Use useChart hook
+  // Removed 'theme' from useChart() destructuring as it's not available in ChartContextProps
+  // If theme is needed here, it should be passed as a prop or derived from a different context.
+  // For now, it's not used in this component's logic.
 
   return (
     <div ref={ref} className="grid gap-1.5">
@@ -237,10 +240,13 @@ const ChartLegend = React.forwardRef<
     return []
   }, [payload, chartConfig])
 
+  // Destructure `ref` from props to ensure it's not passed to RechartsPrimitive.Legend
+  const { ref: _, ...restProps } = props;
+
   return (
     <div ref={ref} className={cn("flex flex-wrap items-center justify-center gap-2", className)}>
       <RechartsPrimitive.Legend
-        {...props}
+        {...restProps} // Use restProps here
         wrapperStyle={{ ...wrapperStyle, outline: "none" }}
         content={({ payload: currentPayload }) => {
           if (!currentPayload || currentPayload.length === 0) return null
