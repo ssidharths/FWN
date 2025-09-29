@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react'; // Import useRef
 import { useSearchParams } from 'next/navigation';
-import Map, { Marker } from 'react-map-gl';
+import mapboxgl from 'mapbox-gl'; // Import mapboxgl directly
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,6 +59,9 @@ export default function BookingPage() {
   const destinationName = searchParams.get('destinationName');
   const destinationCoords = searchParams.get('destinationCoords'); // "lon,lat"
 
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loadingDrivers, setLoadingDrivers] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +100,43 @@ export default function BookingPage() {
   }, [rideDistance]);
 
   useEffect(() => {
+    if (!MAPBOX_ACCESS_TOKEN) {
+      toast.error("Mapbox Access Token is not configured.");
+      return;
+    }
+
+    if (map.current || !mapContainer.current || !parsedPickupCoords || !parsedDestinationCoords) return; // initialize map only once
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/dark-v11', // Dark map style
+      center: [(parsedPickupCoords.longitude + parsedDestinationCoords.longitude) / 2, (parsedPickupCoords.latitude + parsedDestinationCoords.latitude) / 2],
+      zoom: 10,
+      accessToken: MAPBOX_ACCESS_TOKEN, // Use accessToken for direct mapbox-gl
+    });
+
+    // Add pickup marker
+    const pickupMarkerElement = document.createElement('div');
+    pickupMarkerElement.className = 'flex items-center justify-center';
+    pickupMarkerElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-8 w-8 text-fairgo-neon drop-shadow-lg -translate-x-1/2 -translate-y-full"><path d="M12 12.75a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5Z"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>`;
+    new mapboxgl.Marker({ element: pickupMarkerElement })
+      .setLngLat([parsedPickupCoords.longitude, parsedPickupCoords.latitude])
+      .addTo(map.current);
+
+    // Add destination marker
+    const destinationMarkerElement = document.createElement('div');
+    destinationMarkerElement.className = 'flex items-center justify-center';
+    destinationMarkerElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-8 w-8 text-fairgo-blue drop-shadow-lg -translate-x-1/2 -translate-y-full"><path d="M12 12.75a.75.75 0 1 0 0-1.5a.75.75 0 0 0 0 1.5Z"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>`;
+    new mapboxgl.Marker({ element: destinationMarkerElement })
+      .setLngLat([parsedDestinationCoords.longitude, parsedDestinationCoords.latitude])
+      .addTo(map.current);
+
+    return () => {
+      map.current?.remove();
+    };
+  }, [MAPBOX_ACCESS_TOKEN, parsedPickupCoords, parsedDestinationCoords]);
+
+  useEffect(() => {
     async function fetchDrivers() {
       setLoadingDrivers(true);
       setError(null);
@@ -109,20 +149,32 @@ export default function BookingPage() {
         setError('Failed to load drivers.');
         toast.error('Failed to load drivers.');
       } else {
-        const formattedDrivers: Driver[] = (data as RawDriver[]).map(driver => ({ // Cast data to RawDriver[]
+        const formattedDrivers: Driver[] = (data as RawDriver[]).map(driver => ({
           ...driver,
           location: {
-            latitude: driver.location?.coordinates[1] || 0, // Provide default if null
-            longitude: driver.location?.coordinates[0] || 0, // Provide default if null
+            latitude: driver.location?.coordinates[1] || 0,
+            longitude: driver.location?.coordinates[0] || 0,
           },
         }));
         setDrivers(formattedDrivers);
+
+        // Add driver markers to the map
+        if (map.current) {
+          formattedDrivers.forEach(driver => {
+            const driverMarkerElement = document.createElement('div');
+            driverMarkerElement.className = 'flex items-center justify-center';
+            driverMarkerElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car h-6 w-6 text-gray-300 animate-pulse -translate-x-1/2 -translate-y-1/2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.3-1.4.8L.8 10.3c-.4.7-.4 1.6 0 2.3l2.8 5c.3.5.8.8 1.4.8H19v-2Z"/><circle cx="6.5" cy="15.5" r="1.5"/><circle cx="17.5" cy="15.5" r="1.5"/></svg>`;
+            new mapboxgl.Marker({ element: driverMarkerElement })
+              .setLngLat([driver.location.longitude, driver.location.latitude])
+              .addTo(map.current!);
+          });
+        }
       }
       setLoadingDrivers(false);
     }
 
     fetchDrivers();
-  }, []);
+  }, [MAPBOX_ACCESS_TOKEN]); // Re-run when token changes
 
   if (!MAPBOX_ACCESS_TOKEN) {
     return (
@@ -140,40 +192,11 @@ export default function BookingPage() {
     );
   }
 
-  const initialViewState = {
-    longitude: (parsedPickupCoords.longitude + parsedDestinationCoords.longitude) / 2,
-    latitude: (parsedPickupCoords.latitude + parsedDestinationCoords.latitude) / 2,
-    zoom: 10,
-  };
-
   return (
     <div className="min-h-screen bg-fairgo-dark-background text-white flex flex-col lg:flex-row">
       {/* Map Section */}
       <div className="relative flex-1 h-[50vh] lg:h-screen">
-        {/* @ts-ignore */}
-        <Map
-          mapboxApiAccessToken={MAPBOX_ACCESS_TOKEN} // Corrected prop name to match outdated types
-          // @ts-ignore
-          initialViewState={initialViewState} // <-- TypeScript compiler error here
-          style={{ width: '100%', height: '100%' }}
-          mapStyle="mapbox://styles/mapbox/dark-v11" // Dark map style
-        >
-          {parsedPickupCoords && (
-            <Marker longitude={parsedPickupCoords.longitude} latitude={parsedPickupCoords.latitude}>
-              <MapPin className="h-8 w-8 text-fairgo-neon drop-shadow-lg -translate-x-1/2 -translate-y-full" />
-            </Marker>
-          )}
-          {parsedDestinationCoords && (
-            <Marker longitude={parsedDestinationCoords.longitude} latitude={parsedDestinationCoords.latitude}>
-              <MapPin className="h-8 w-8 text-fairgo-blue drop-shadow-lg -translate-x-1/2 -translate-y-full" />
-            </Marker>
-          )}
-          {drivers.map(driver => (
-            <Marker key={driver.id} longitude={driver.location.longitude} latitude={driver.location.latitude}>
-              <Car className="h-6 w-6 text-gray-300 animate-pulse -translate-x-1/2 -translate-y-1/2" />
-            </Marker>
-          ))}
-        </Map>
+        <div ref={mapContainer} className="w-full h-full" />
       </div>
 
       {/* Booking Details & Drivers Section */}
