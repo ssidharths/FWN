@@ -5,15 +5,18 @@ import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabase } from '@/integrations/supabase/supabase-provider';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react'; // Import useState
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
   const { session, isLoading } = useSupabase();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false); // State to track if component is mounted
 
   useEffect(() => {
+    setMounted(true); // Set mounted to true after initial render on client
+
     if (!isLoading && session) {
       // Check if the user has an 'admin' role
       const fetchUserRole = async () => {
@@ -43,13 +46,15 @@ export default function AdminLoginPage() {
     }
   }, [session, isLoading, router]);
 
-  if (isLoading) {
+  if (isLoading || !mounted) { // Also wait for mounted state
     return (
       <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background text-fairgo-neon">
         Loading...
       </div>
     );
   }
+
+  const redirectUrl = process.env.NEXT_PUBLIC_BASE_URL ? `${process.env.NEXT_PUBLIC_BASE_URL}/admin` : '/admin';
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background p-4">
@@ -70,27 +75,29 @@ export default function AdminLoginPage() {
           <h1 className="text-3xl font-bold text-fairgo-neon">Admin Login</h1>
           <p className="text-gray-400 text-center">Sign in to manage FairGo operations.</p>
         </div>
-        <Auth
-          supabaseClient={supabase}
-          appearance={{
-            theme: ThemeSupa,
-            variables: {
-              default: {
-                colors: {
-                  brand: 'hsl(var(--fairgo-blue))',
-                  brandAccent: 'hsl(var(--fairgo-neon))',
-                  inputBackground: 'hsl(var(--fairgo-dark-background))',
-                  inputBorder: 'hsl(var(--fairgo-blue) / 0.3)',
-                  inputLabel: 'hsl(var(--gray-300))',
-                  inputText: 'hsl(var(--white))',
+        {mounted && ( // Conditionally render Auth component only when mounted
+          <Auth
+            supabaseClient={supabase}
+            appearance={{
+              theme: ThemeSupa,
+              variables: {
+                default: {
+                  colors: {
+                    brand: 'hsl(var(--fairgo-blue))',
+                    brandAccent: 'hsl(var(--fairgo-neon))',
+                    inputBackground: 'hsl(var(--fairgo-dark-background))',
+                    inputBorder: 'hsl(var(--fairgo-blue) / 0.3)',
+                    inputLabel: 'hsl(var(--gray-300))',
+                    inputText: 'hsl(var(--white))',
+                  },
                 },
               },
-            },
-          }}
-          theme="dark"
-          providers={[]} // No third-party providers for admin login
-          redirectTo={`${process.env.NEXT_PUBLIC_BASE_URL}/admin`} // Redirect after successful login
-        />
+            }}
+            theme="dark"
+            providers={[]} // No third-party providers for admin login
+            redirectTo={redirectUrl} // Use the robust redirect URL
+          />
+        )}
       </div>
     </div>
   );

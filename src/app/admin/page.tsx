@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, FileText, Settings, DollarSign } from 'lucide-react';
+import Link from 'next/link'; // Added Link import
 
 export default function AdminDashboardPage() {
   return (
