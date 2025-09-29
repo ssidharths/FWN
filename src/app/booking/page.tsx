@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useRef } from 'react'; // Import useRef
+import React, { useEffect, useState, useMemo, useRef, Suspense } from 'react'; // Import useRef and Suspense
 import { useSearchParams } from 'next/navigation';
 // @ts-ignore
 import mapboxgl from 'mapbox-gl'; // Import mapboxgl directly
@@ -53,7 +53,7 @@ interface RawDriver {
 
 const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
-export default function BookingPage() {
+function BookingContent() {
   const searchParams = useSearchParams();
   const pickupName = searchParams.get('pickupName');
   const pickupCoords = searchParams.get('pickupCoords'); // "lon,lat"
@@ -266,5 +266,17 @@ export default function BookingPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function BookingPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background text-white">
+        <p className="text-lg text-gray-400">Loading booking details...</p>
+      </div>
+    }>
+      <BookingContent />
+    </Suspense>
   );
 }
