@@ -151,24 +151,26 @@ export default function BookingPage() {
       {/* Map Section */}
       <div className="relative flex-1 h-[50vh] lg:h-screen">
         <Map
-          mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
-          initialViewState={initialViewState}
+          mapboxApiAccessToken={MAPBOX_ACCESS_TOKEN}
+          initialLatitude={initialViewState.latitude}
+          initialLongitude={initialViewState.longitude}
+          initialZoom={initialViewState.zoom}
           style={{ width: '100%', height: '100%' }}
           mapStyle="mapbox://styles/mapbox/dark-v11" // Dark map style
         >
           {parsedPickupCoords && (
-            <Marker longitude={parsedPickupCoords.longitude} latitude={parsedPickupCoords.latitude} anchor="bottom">
-              <MapPin className="h-8 w-8 text-fairgo-neon drop-shadow-lg" />
+            <Marker longitude={parsedPickupCoords.longitude} latitude={parsedPickupCoords.latitude}>
+              <MapPin className="h-8 w-8 text-fairgo-neon drop-shadow-lg -translate-x-1/2 -translate-y-full" />
             </Marker>
           )}
           {parsedDestinationCoords && (
-            <Marker longitude={parsedDestinationCoords.longitude} latitude={parsedDestinationCoords.latitude} anchor="bottom">
-              <MapPin className="h-8 w-8 text-fairgo-blue drop-shadow-lg" />
+            <Marker longitude={parsedDestinationCoords.longitude} latitude={parsedDestinationCoords.latitude}>
+              <MapPin className="h-8 w-8 text-fairgo-blue drop-shadow-lg -translate-x-1/2 -translate-y-full" />
             </Marker>
           )}
           {drivers.map(driver => (
-            <Marker key={driver.id} longitude={driver.location.longitude} latitude={driver.location.latitude} anchor="center">
-              <Car className="h-6 w-6 text-gray-300 animate-pulse" />
+            <Marker key={driver.id} longitude={driver.location.longitude} latitude={driver.location.latitude}>
+              <Car className="h-6 w-6 text-gray-300 animate-pulse -translate-x-1/2 -translate-y-1/2" />
             </Marker>
           ))}
         </Map>
