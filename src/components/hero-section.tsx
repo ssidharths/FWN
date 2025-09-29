@@ -1,18 +1,32 @@
 "use client";
 
-import React, { useState } from "react"; // Import useState
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { Hero3DAnimation } from "./hero-3d-animation";
 import { HudOverlay } from "./hud-overlay";
-import { BookingModal } from "./booking-modal"; // Import BookingModal
+import { BookingModal } from "./booking-modal";
+import { HeroImageSlider } from "./hero-image-slider"; // Import HeroImageSlider
+
+const heroImages = [
+  "/hero-slider-images/hero-slide-1.jpg",
+  "/hero-slider-images/hero-slide-2.jpg",
+  "/hero-slider-images/hero-slide-3.jpg",
+];
 
 export function HeroSection() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   return (
     <section className="relative w-full py-20 md:py-32 lg:py-48 bg-fairgo-dark-background text-white overflow-hidden">
+      {/* Image Slider Background */}
+      <div className="absolute inset-0 z-0">
+        <HeroImageSlider images={heroImages} />
+        {/* Overlay to ensure text readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-fairgo-dark-background via-fairgo-dark-background/60 to-transparent opacity-90"></div>
+      </div>
+
       <div className="container relative z-10 flex flex-col items-center justify-center text-center px-4 md:px-6">
         <div className="max-w-4xl space-y-6">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-fairgo-blue drop-shadow-lg animate-neo-float">
@@ -23,7 +37,7 @@ export function HeroSection() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
             <Button
-              onClick={() => setIsBookingModalOpen(true)} // Open modal on click
+              onClick={() => setIsBookingModalOpen(true)}
               className={cn(
                 "bg-fairgo-blue hover:bg-fairgo-neon text-white rounded-full px-8 py-3 text-lg font-semibold",
                 "shadow-lg shadow-fairgo-blue/40 hover:shadow-fairgo-neon/60",
@@ -53,15 +67,15 @@ export function HeroSection() {
           {/* Blurred Highway Background */}
           <div className="absolute inset-0 rounded-3xl opacity-70 blur-lg animate-highway-scroll"
                style={{
-                 backgroundImage: 'linear-gradient(to right, #1a202c, #2d3748, #1a202c)', // Dark gradient for highway
-                 backgroundSize: '200% 100%', // Make it wider than container for scrolling
+                 backgroundImage: 'linear-gradient(to right, #1a202c, #2d3748, #1a202c)',
+                 backgroundSize: '200% 100%',
                }}>
           </div>
           <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
           <div className="relative z-10 w-full h-full">
-            <Hero3DAnimation /> {/* Our 3D animation component */}
+            <Hero3DAnimation />
           </div>
-          <HudOverlay /> {/* Add the HUD overlay here */}
+          <HudOverlay />
         </div>
       </div>
 
