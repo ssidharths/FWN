@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { cn, getDistance } from "@/lib/utils"; // Import getDistance
 import { Mic, StopCircle, Check, Volume2, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
+import { useRouter } from 'next/navigation'; // Import useRouter
 
 type Language = 'english' | 'malayalam' | 'manglish';
 type BookingStep = 'pickup' | 'destination' | 'confirm';
@@ -27,6 +28,7 @@ const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 const SEARCH_RADIUS_KM = 20; // Define the 20km radius
 
 export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
+  const router = useRouter(); // Initialize useRouter
   const [isRecording, setIsRecording] = useState(false);
   const [currentStep, setCurrentStep] = useState<BookingStep>('pickup');
   const [pickupLocation, setPickupLocation] = useState<LocationData | null>(null);
@@ -193,12 +195,14 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
         toast.error("Please get your pickup location first.");
       }
     } else if (currentStep === 'destination') {
-      if (destinationLocation) {
-        toast.success(`Booking confirmed from ${pickupLocation?.name} to ${destinationLocation?.name}!`);
-        speakText(`Booking confirmed from ${pickupLocation?.name} to ${destinationLocation?.name}!`, selectedLanguage);
-        onOpenChange(false); // Close modal on successful booking
+      if (pickupLocation && destinationLocation) {
+        // Redirect to booking page with details
+        router.push(
+          `/booking?pickupName=${encodeURIComponent(pickupLocation.name)}&pickupCoords=${pickupLocation.coords[0]},${pickupLocation.coords[1]}&destinationName=${encodeURIComponent(destinationLocation.name)}&destinationCoords=${destinationLocation.coords[0]},${destinationLocation.coords[1]}`
+        );
+        onOpenChange(false); // Close modal
       } else {
-        toast.error("Please select your destination location first.");
+        toast.error("Please select both pickup and destination locations.");
       }
     }
   };
