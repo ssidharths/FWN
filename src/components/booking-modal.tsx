@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input"; // Import Input for destination
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { cn, getDistance } from "@/lib/utils"; // Import getDistance
 import { Mic, StopCircle, Check, Volume2, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +24,7 @@ interface BookingModalProps {
 }
 
 const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+const SEARCH_RADIUS_KM = 20; // Define the 20km radius
 
 export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
   const [isRecording, setIsRecording] = useState(false);
@@ -136,24 +137,33 @@ export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
       toast.error("Mapbox Access Token is not configured.");
       return;
     }
+    if (!pickupLocation) {
+      toast.info("Please set your pickup location first to get radius-filtered destinations.");
+      return;
+    }
+
     try {
-      // Bias results towards pickup location if available
-      const proximity = pickupLocation ? `&proximity=${pickupLocation.coords[0]},${pickupLocation.coords[1]}` : '';
+      const proximity = `&proximity=${pickupLocation.coords[0]},${pickupLocation.coords[1]}`;
       const response = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_ACCESS_TOKEN}${proximity}&types=place,locality,neighborhood,address`
       );
       const data = await response.json();
       if (data.features && data.features.length > 0) {
-        const suggestions: LocationData[] = data.features.map((feature: any) => ({
+        const rawSuggestions: LocationData[] = data.features.map((feature: any) => ({
           name: feature.place_name,
           coords: feature.center, // [longitude, latitude]
         }));
 
-        // TODO: Implement 20km radius filtering here if needed.
-        // This would involve calculating distance between pickupLocation.coords and each suggestion.coords
-        // and filtering out those outside 20km. For now, we show all relevant suggestions.
+        // Filter suggestions within the 20km radius
+        const filteredSuggestions = rawSuggestions.filter(suggestion => {
+          if (pickupLocation && suggestion.coords) {
+            const distance = getDistance(pickupLocation.coords, suggestion.coords);
+            return distance <= SEARCH_RADIUS_KM;
+          }
+          return false;
+        });
 
-        setDestinationSuggestions(suggestions);
+        setDestinationSuggestions(filteredSuggestions);
       } else {
         setDestinationSuggestions([]);
       }
