@@ -29,7 +29,7 @@ export function HeroSection() {
 
       <div className="container relative z-10 flex flex-col items-center justify-center text-center px-4 md:px-6">
         <div className="max-w-4xl space-y-6">
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-fairgo-blue drop-shadow-lg animate-neo-float">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white drop-shadow-lg animate-neo-float">
             The Future of Mobility, Powered by AI.
           </h1>
           <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
