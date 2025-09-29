@@ -151,10 +151,8 @@ export default function BookingPage() {
       {/* Map Section */}
       <div className="relative flex-1 h-[50vh] lg:h-screen">
         <Map
-          mapboxApiAccessToken={MAPBOX_ACCESS_TOKEN}
-          initialLatitude={initialViewState.latitude}
-          initialLongitude={initialViewState.longitude}
-          initialZoom={initialViewState.zoom}
+          mapboxAccessToken={MAPBOX_ACCESS_TOKEN} // Corrected prop name
+          initialViewState={initialViewState} // Corrected prop usage
           style={{ width: '100%', height: '100%' }}
           mapStyle="mapbox://styles/mapbox/dark-v11" // Dark map style
         >

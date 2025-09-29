@@ -7,6 +7,8 @@ const nextConfig = {
     // essential for the application's functionality.
     return config;
   },
+  // Add this to ensure react-map-gl and mapbox-gl are treated as client-side modules
+  transpilePackages: ['react-map-gl', 'mapbox-gl'],
 };
 
 export default nextConfig;
