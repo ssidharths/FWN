@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Import Card components
 import { cn } from "@/lib/utils";
-import { Car, Calculator, Info } from "lucide-react";
+import { Car, Calculator, Info, DollarSign, TrendingUp, Lightbulb } from "lucide-react"; // Added new icons
 
 // Function to calculate ride fare based on distance
 const calculateFare = (distanceKm: number): number => {
@@ -38,6 +39,24 @@ export function RidePricingSection() {
     { distance: 10, fare: calculateFare(10) },
   ];
 
+  const pricingDetails = [
+    {
+      icon: DollarSign,
+      title: "Base Rate",
+      description: "A flat rate of Rs. 30 covers your journey for the first 1.5 kilometers.",
+    },
+    {
+      icon: TrendingUp,
+      title: "Incremental Charge",
+      description: "An additional Rs. 10 is applied for every subsequent 0.5 kilometers (or part thereof).",
+    },
+    {
+      icon: Lightbulb,
+      title: "Transparent Pricing",
+      description: "No hidden fees. Our fare is calculated upfront, ensuring you always know the cost.",
+    },
+  ];
+
   return (
     <section id="pricing" className="w-full py-20 md:py-32 bg-fairgo-dark-background text-white px-4 md:px-6">
       <div className="container mx-auto text-center">
@@ -49,44 +68,40 @@ export function RidePricingSection() {
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
-          {/* Pricing Explanation */}
-          <div className="space-y-8 p-8 rounded-3xl
-                          shadow-[8px_8px_16px_rgba(0,0,0,0.4),-8px_-8px_16px_rgba(255,255,255,0.05)]
-                          bg-fairgo-dark-background flex flex-col justify-center text-left">
-            <h3 className="text-2xl font-bold text-fairgo-neon mb-4 flex items-center">
-              <Info className="h-7 w-7 mr-3 text-fairgo-blue" /> How Our Pricing Works
-            </h3>
-            <ul className="space-y-4 text-gray-300 text-lg">
-              <li className="flex items-start">
-                <Car className="h-6 w-6 text-fairgo-neon mr-3 flex-shrink-0 mt-1" />
-                <div>
-                  <span className="font-semibold text-fairgo-blue">Base Rate:</span> Rs. 30 for the first 1.5 kilometers.
-                </div>
-              </li>
-              <li className="flex items-start">
-                <Calculator className="h-6 w-6 text-fairgo-neon mr-3 flex-shrink-0 mt-1" />
-                <div>
-                  <span className="font-semibold text-fairgo-blue">Incremental Charge:</span> An additional Rs. 10 for every subsequent 0.5 kilometers (or part thereof).
-                </div>
-              </li>
-              <li className="flex items-start">
-                <Info className="h-6 w-6 text-fairgo-neon mr-3 flex-shrink-0 mt-1" />
-                <div>
-                  <span className="font-semibold text-fairgo-blue">Example:</span> A 2.1 km ride would be Rs. 30 (for 1.5km) + Rs. 20 (for 2 x 0.5km increments) = Rs. 50.
-                </div>
-              </li>
-            </ul>
-            <p className="text-gray-400 text-sm mt-6">
-              *Prices are estimates and may vary based on dynamic factors like demand, traffic, and tolls.
-            </p>
+          {/* Pricing Explanation Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-1 gap-8"> {/* Changed to a single column for pricing details */}
+            {pricingDetails.map((detail, index) => (
+              <Card
+                key={index}
+                className="relative p-6 rounded-3xl bg-fairgo-dark-background
+                           shadow-[8px_8px_16px_rgba(0,0,0,0.4),-8px_-8px_16px_rgba(255,255,255,0.05)]
+                           hover:shadow-[4px_4px_8px_rgba(0,0,0,0.4)_inset,-4px_-4px_8px_rgba(255,255,255,0.05)_inset]
+                           transition-all duration-300 ease-in-out group cursor-pointer
+                           flex flex-col items-center text-center"
+              >
+                <CardHeader className="pb-4">
+                  <div className="p-3 rounded-full bg-fairgo-blue/20 group-hover:bg-fairgo-neon/20 transition-colors duration-300 mb-4">
+                    <detail.icon className="h-8 w-8 text-fairgo-neon group-hover:text-fairgo-blue transition-colors duration-300" />
+                  </div>
+                  <CardTitle className="text-2xl font-semibold text-fairgo-blue group-hover:text-fairgo-neon transition-colors duration-300">
+                    {detail.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-gray-400 leading-relaxed">
+                  {detail.description}
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           {/* Interactive Fare Calculator */}
-          <div className="space-y-6 p-8 rounded-3xl
+          <Card className="space-y-6 p-8 rounded-3xl
                           shadow-[8px_8px_16px_rgba(0,0,0,0.4),-8px_-8px_16px_rgba(255,255,255,0.05)]
                           bg-fairgo-dark-background">
-            <h3 className="text-2xl font-bold text-fairgo-neon mb-4">Estimate Your Fare</h3>
-            <div className="space-y-4">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-2xl font-bold text-fairgo-neon">Estimate Your Fare</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
               <div>
                 <Label htmlFor="distance" className="text-gray-300">Enter Distance (in km)</Label>
                 <Input
@@ -117,7 +132,7 @@ export function RidePricingSection() {
                   Estimated Fare: <span className="text-white">Rs. {calculatedFare}</span>
                 </div>
               )}
-            </div>
+            </CardContent>
 
             <div className="mt-8 pt-6 border-t border-fairgo-blue/20">
               <h4 className="text-xl font-semibold text-fairgo-blue mb-4">Example Fares:</h4>
@@ -130,7 +145,7 @@ export function RidePricingSection() {
                 ))}
               </ul>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </section>
