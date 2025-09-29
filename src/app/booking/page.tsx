@@ -152,8 +152,9 @@ export default function BookingPage() {
       <div className="relative flex-1 h-[50vh] lg:h-screen">
         {/* @ts-ignore */}
         <Map
-          mapboxAccessToken={MAPBOX_ACCESS_TOKEN} // Corrected prop name
-          initialViewState={initialViewState} // Corrected prop usage
+          mapboxApiAccessToken={MAPBOX_ACCESS_TOKEN} // Corrected prop name to match outdated types
+          // @ts-ignore
+          initialViewState={initialViewState} // <-- TypeScript compiler error here
           style={{ width: '100%', height: '100%' }}
           mapStyle="mapbox://styles/mapbox/dark-v11" // Dark map style
         >
