@@ -19,9 +19,9 @@ export function HeroSection() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   return (
-    <section className="relative w-full py-20 md:py-32 lg:py-48 bg-fairgo-dark-background text-white overflow-hidden">
+    <section className="relative w-full py-16 md:py-24 lg:py-32 bg-fairgo-dark-background text-white overflow-hidden"> {/* Reduced vertical padding */}
       {/* Image Slider Background */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute top-0 left-0 w-full h-full max-h-[60vh] md:max-h-[70vh] lg:max-h-[80vh] z-0"> {/* Constrained height */}
         <HeroImageSlider images={heroImages} />
         {/* Overlay to ensure text readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-fairgo-dark-background via-fairgo-dark-background/60 to-transparent opacity-90"></div>
@@ -60,7 +60,7 @@ export function HeroSection() {
         </div>
 
         {/* 3D Animation Integration */}
-        <div className="relative w-full max-w-5xl aspect-video mt-16 md:mt-24 bg-fairgo-dark-background rounded-3xl p-8
+        <div className="relative w-full max-w-5xl aspect-video mt-12 md:mt-16 lg:mt-20 bg-fairgo-dark-background rounded-3xl p-8 {/* Adjusted top margin */}
                         shadow-[10px_10px_20px_rgba(0,0,0,0.4),-10px_-10px_20px_rgba(255,255,255,0.05)]
                         dark:shadow-[10px_10px_20px_rgba(0,0,0,0.6),-10px_-10px_20px_rgba(255,255,255,0.02)]
                         flex items-center justify-center overflow-hidden">
