@@ -2,12 +2,21 @@
 
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"
-import {
-  type Payload,
-  type ValueType,
-  type NameType,
-  type DataKey,
-} from "recharts/types/util/types" // Corrected import path for Recharts types
+
+// Define Recharts-related types locally to bypass import issues
+type ValueType = number | string | Array<number | string>;
+type NameType = number | string;
+type DataKey<T extends object = any> = keyof T | ((item: T) => any);
+
+interface Payload<V extends ValueType, N extends NameType> {
+  value?: V;
+  name?: N;
+  unit?: string;
+  color?: string;
+  dataKey?: DataKey;
+  payload?: any; // Original data object
+  [key: string]: any;
+}
 
 import { cn } from "@/lib/utils"
 
@@ -179,17 +188,13 @@ const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
   ChartTooltipContentProps
 >(({ payload, nameKey, valueFormatter, nameFormatter, chartConfig }, ref) => {
-  // Removed 'theme' from useChart() destructuring as it's not available in ChartContextProps
-  // If theme is needed here, it should be passed as a prop or derived from a different context.
-  // For now, it's not used in this component's logic.
-
   return (
     <div ref={ref} className="grid gap-1.5">
       {payload.map((item: Payload<ValueType, NameType>, index: number) => {
-        const key = `${nameKey || item.name || item.dataKey || "value"}`
-        const name = nameFormatter ? nameFormatter(item.name, item, index) : item.name
-        const value = valueFormatter
-          ? valueFormatter(item.value, item.name, item, index)
+        const key = `${nameKey || item.name || (item.dataKey ? String(item.dataKey) : "") || "value"}`
+        const name = nameFormatter && item.name !== undefined ? nameFormatter(item.name, item, index) : item.name
+        const value = valueFormatter && item.value !== undefined
+          ? valueFormatter(item.value, item.name as NameType, item, index) // Cast item.name to NameType
           : item.value
 
         if (item.dataKey && item.color) {
@@ -259,7 +264,7 @@ const ChartLegend = React.forwardRef<
               )}
             >
               {currentPayload.map((item: Payload<ValueType, NameType>, index: number) => {
-                const key = `${nameKey || item.name || item.dataKey || "value"}`
+                const key = `${nameKey || item.name || (item.dataKey ? String(item.dataKey) : "") || "value"}`
 
                 return (
                   <li
