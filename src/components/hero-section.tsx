@@ -73,9 +73,12 @@ export function HeroSection() {
           </div>
           <div className="absolute inset-0 bg-gradient-to-br from-fairgo-blue/10 to-fairgo-dark-background rounded-3xl opacity-70"></div>
           <div className="relative z-10 w-full h-full">
-            <Hero3DAnimation />
+            {/* <Hero3DAnimation /> Temporarily removed */}
+            <p className="text-fairgo-neon text-2xl md:text-3xl font-mono animate-pulse">
+              3D Animation Temporarily Disabled
+            </p>
           </div>
-          <HudOverlay />
+          {/* <HudOverlay /> Temporarily removed */}
         </div>
       </div>
 
