@@ -8,7 +8,7 @@ const nextConfig = {
     return config;
   },
   // Add this to ensure react-map-gl and mapbox-gl are treated as client-side modules
-  transpilePackages: ['react-map-gl', 'mapbox-gl'],
+  transpilePackages: ['react-map-gl', 'mapbox-gl', '@supabase/auth-ui-react', '@supabase/auth-ui-shared'],
 };
 
 export default nextConfig;

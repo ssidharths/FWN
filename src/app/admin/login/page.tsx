@@ -2,9 +2,7 @@
 
 import dynamic from 'next/dynamic';
 // @ts-ignore
-import { Auth, AuthProps } from '@supabase/auth-ui-react'; // Import AuthProps here
-// @ts-ignore
-import { ThemeSupa } from '@supabase/auth-ui-shared';
+import { AuthProps } from '@supabase/auth-ui-react'; // Import AuthProps here
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabase } from '@/integrations/supabase/supabase-provider';
 import { useRouter } from 'next/navigation';
@@ -19,7 +17,9 @@ const DynamicAuth = dynamic<AuthProps>( // Explicitly type DynamicAuth with Auth
   async () => {
     // @ts-ignore
     const { Auth } = await import('@supabase/auth-ui-react');
-    return Auth; // Return the Auth component directly
+    // @ts-ignore
+    const { ThemeSupa } = await import('@supabase/auth-ui-shared'); // Import ThemeSupa here for use in the dynamic component
+    return (props: AuthProps) => <Auth {...props} appearance={{ theme: ThemeSupa }} theme="dark" />;
   },
   { ssr: false, loading: () => <div className="text-gray-400">Loading authentication...</div> }
 );
@@ -92,7 +92,7 @@ export default function AdminLoginPage() {
           <DynamicAuth // Use the dynamically imported component
             supabaseClient={supabase}
             appearance={{
-              theme: ThemeSupa, // ThemeSupa is now available in this scope
+              // ThemeSupa is now imported within the dynamic component's scope
               variables: {
                 default: {
                   colors: {
@@ -106,7 +106,6 @@ export default function AdminLoginPage() {
                 },
               },
             }}
-            theme="dark"
             providers={[]}
             redirectTo={redirectUrl}
           />
