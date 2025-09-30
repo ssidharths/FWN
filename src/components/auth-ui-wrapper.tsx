@@ -24,7 +24,7 @@ export function AuthUIWrapper({ redirectTo }: AuthUIWrapperProps) {
               brandAccent: 'hsl(var(--fairgo-neon))',
               inputBackground: 'hsl(var(--fairgo-dark-background))',
               inputBorder: 'hsl(var(--fairgo-blue) / 0.3)',
-              inputLabel: 'hsl(var(--gray-300))',
+              // Removed inputLabel as it's not a recognized property in ThemeSupa
               inputText: 'hsl(var(--white))',
             },
           },
