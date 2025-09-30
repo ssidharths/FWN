@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabase } from '@/integrations/supabase/supabase-provider';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react'; // Removed useState for 'mounted'
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -17,11 +17,11 @@ const DynamicAuthUIWrapper = dynamic(
 export default function AdminLoginPage() {
   const { session, isLoading: isSupabaseLoading } = useSupabase();
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  // Removed [mounted, setMounted] state and its useEffect
 
   useEffect(() => {
-    setMounted(true);
-
+    // The mounted state logic is no longer needed here as dynamic import with ssr:false handles it.
+    // This useEffect now only handles redirection logic after Supabase session is loaded.
     if (!isSupabaseLoading && session) {
       const fetchUserRole = async () => {
         const { data: profile, error } = await supabase
@@ -48,7 +48,8 @@ export default function AdminLoginPage() {
     }
   }, [session, isSupabaseLoading, router]);
 
-  if (isSupabaseLoading || !mounted) {
+  // Show a loading state if Supabase is still initializing
+  if (isSupabaseLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background text-fairgo-neon">
         Loading...
@@ -77,8 +78,8 @@ export default function AdminLoginPage() {
           <h1 className="text-3xl font-bold text-fairgo-neon">Admin Login</h1>
           <p className="text-gray-400 text-center">Sign in to manage FairGo operations.</p>
         </div>
-        {/* Render Auth component only when mounted and Supabase is not loading */}
-        {mounted && !isSupabaseLoading && (
+        {/* Render AuthUIWrapper only when Supabase is not loading */}
+        {!isSupabaseLoading && (
           <DynamicAuthUIWrapper redirectTo={redirectUrl} />
         )}
       </div>
