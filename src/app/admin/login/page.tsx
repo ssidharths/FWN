@@ -1,8 +1,6 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-// @ts-ignore
-import { AuthProps } from '@supabase/auth-ui-react'; // Import AuthProps here
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabase } from '@/integrations/supabase/supabase-provider';
 import { useRouter } from 'next/navigation';
@@ -10,17 +8,9 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-// Dynamically import Auth component with SSR disabled
-// The ThemeSupa import inside this dynamic block is now redundant but harmless.
-// The Auth component itself is returned, and ThemeSupa is passed from the outer scope.
-const DynamicAuth = dynamic<AuthProps>( // Explicitly type DynamicAuth with AuthProps
-  async () => {
-    // @ts-ignore
-    const { Auth } = await import('@supabase/auth-ui-react');
-    // @ts-ignore
-    const { ThemeSupa } = await import('@supabase/auth-ui-shared'); // Import ThemeSupa here for use in the dynamic component
-    return (props: AuthProps) => <Auth {...props} appearance={{ theme: ThemeSupa }} theme="dark" />;
-  },
+// Dynamically import the AuthUIWrapper component with SSR disabled
+const DynamicAuthUIWrapper = dynamic(
+  () => import('@/components/auth-ui-wrapper').then((mod) => mod.AuthUIWrapper),
   { ssr: false, loading: () => <div className="text-gray-400">Loading authentication...</div> }
 );
 
@@ -89,26 +79,7 @@ export default function AdminLoginPage() {
         </div>
         {/* Render Auth component only when mounted and Supabase is not loading */}
         {mounted && !isSupabaseLoading && (
-          <DynamicAuth // Use the dynamically imported component
-            supabaseClient={supabase}
-            appearance={{
-              // ThemeSupa is now imported within the dynamic component's scope
-              variables: {
-                default: {
-                  colors: {
-                    brand: 'hsl(var(--fairgo-blue))',
-                    brandAccent: 'hsl(var(--fairgo-neon))',
-                    inputBackground: 'hsl(var(--fairgo-dark-background))',
-                    inputBorder: 'hsl(var(--fairgo-blue) / 0.3)',
-                    inputLabel: 'hsl(var(--gray-300))',
-                    inputText: 'hsl(var(--white))',
-                  },
-                },
-              },
-            }}
-            providers={[]}
-            redirectTo={redirectUrl}
-          />
+          <DynamicAuthUIWrapper redirectTo={redirectUrl} />
         )}
       </div>
     </div>
