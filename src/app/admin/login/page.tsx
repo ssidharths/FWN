@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from 'next/dynamic';
 // @ts-ignore
-import { Auth } from '@supabase/auth-ui-react';
+import { Auth, AuthProps } from '@supabase/auth-ui-react'; // Import AuthProps here
 // @ts-ignore
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,8 +12,20 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+// Dynamically import Auth component with SSR disabled
+// The ThemeSupa import inside this dynamic block is now redundant but harmless.
+// The Auth component itself is returned, and ThemeSupa is passed from the outer scope.
+const DynamicAuth = dynamic<AuthProps>( // Explicitly type DynamicAuth with AuthProps
+  async () => {
+    // @ts-ignore
+    const { Auth } = await import('@supabase/auth-ui-react');
+    return Auth; // Return the Auth component directly
+  },
+  { ssr: false, loading: () => <div className="text-gray-400">Loading authentication...</div> }
+);
+
 export default function AdminLoginPage() {
-  const { session, isLoading: isSupabaseLoading } = useSupabase(); // Renamed isLoading to isSupabaseLoading
+  const { session, isLoading: isSupabaseLoading } = useSupabase();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
@@ -45,7 +58,6 @@ export default function AdminLoginPage() {
     }
   }, [session, isSupabaseLoading, router]);
 
-  // Show a loading state if Supabase is still initializing or if the component hasn't mounted yet
   if (isSupabaseLoading || !mounted) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-fairgo-dark-background text-fairgo-neon">
@@ -77,10 +89,10 @@ export default function AdminLoginPage() {
         </div>
         {/* Render Auth component only when mounted and Supabase is not loading */}
         {mounted && !isSupabaseLoading && (
-          <Auth
+          <DynamicAuth // Use the dynamically imported component
             supabaseClient={supabase}
             appearance={{
-              theme: ThemeSupa,
+              theme: ThemeSupa, // ThemeSupa is now available in this scope
               variables: {
                 default: {
                   colors: {
