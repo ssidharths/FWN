@@ -27,7 +27,7 @@ interface BookingModalProps {
 
 const MAPBOX_ACCESS_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 const SEARCH_RADIUS_KM = 20; // Define the 20km radius
-const FAIRGO_PHONE_NUMBER = "+919446341766"; // FairGo's contact number
+const FAIRGO_PHONE_NUMBER = "+919656200209"; // FairGo's contact number
 
 export function BookingModal({ isOpen, onOpenChange }: BookingModalProps) {
   const router = useRouter(); // Initialize useRouter

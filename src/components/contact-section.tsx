@@ -36,7 +36,7 @@ export function ContactSection() {
               <Phone className="h-6 w-6 text-fairgo-blue flex-shrink-0" />
               <div>
                 <p className="text-gray-300 font-semibold">Call Us</p>
-                <a href="tel:+919446341766" className="text-gray-400 hover:text-fairgo-neon transition-colors">+91 94463 41766</a>
+                <a href="tel:+919656200209" className="text-gray-400 hover:text-fairgo-neon transition-colors">+91 94463 41766</a>
               </div>
             </div>
             <div className="flex items-center space-x-4 text-left">
