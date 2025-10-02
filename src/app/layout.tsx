@@ -11,6 +11,16 @@ const geistMono = GeistMono;
 export const metadata: Metadata = {
   title: "FAIRGO - AI-Powered Ride-Fetching",
   description: "The world’s first AI-powered ride-fetching platform that uses intelligent voice calling to book rides instantly.",
+  manifest: "/manifest.json", // Link to the web app manifest
+  themeColor: "#2563EB", // Define theme color for PWA
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "FAIRGO",
+  },
+  icons: {
+    apple: "/fairgo-logo.png", // Apple touch icon
+  },
 };
 
 export default function RootLayout({
