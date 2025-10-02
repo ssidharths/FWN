@@ -5,19 +5,19 @@ import { Star, Quote } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Sarah L.",
+    name: "Priya Sharma",
     title: "Tech Innovator",
     quote: "FAIRGO has completely changed my daily commute. The voice-activated booking is incredibly convenient, and the AI always finds me the best ride. It's truly the future of mobility!",
     rating: 5,
   },
   {
-    name: "Mark T.",
+    name: "Rajesh Kumar",
     title: "Business Executive",
     quote: "As someone who travels frequently, FAIRGO's personalized ride suggestions and enterprise-grade security give me peace of mind. A truly reliable and innovative platform.",
     rating: 5,
   },
   {
-    name: "Jessica R.",
+    name: "Ananya Menon",
     title: "Student",
     quote: "I love how easy it is to book a ride with FAIRGO. The app is super responsive, and the prices are great. Plus, the futuristic design is a nice touch!",
     rating: 4,

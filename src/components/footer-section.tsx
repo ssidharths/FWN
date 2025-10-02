@@ -67,16 +67,16 @@ export function FooterSection() {
         <div className="space-y-4">
           <h3 className="text-xl font-semibold text-fairgo-neon mb-4">Connect With Us</h3>
           <div className="flex justify-center md:justify-start space-x-4">
-            <Link href="#" className="text-gray-300 hover:text-fairgo-blue transition-colors">
+            <Link href="https://facebook.com/fairgoride" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-fairgo-blue transition-colors">
               <Facebook className="h-6 w-6" />
             </Link>
-            <Link href="#" className="text-gray-300 hover:text-fairgo-blue transition-colors">
+            <Link href="https://twitter.com/fairgoride" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-fairgo-blue transition-colors">
               <Twitter className="h-6 w-6" />
             </Link>
-            <Link href="#" className="text-gray-300 hover:text-fairgo-blue transition-colors">
+            <Link href="https://instagram.com/fairgoai" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-fairgo-blue transition-colors">
               <Instagram className="h-6 w-6" />
             </Link>
-            <Link href="#" className="text-gray-300 hover:text-fairgo-blue transition-colors">
+            <Link href="https://linkedin.com/company/fairgoride" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-fairgo-blue transition-colors">
               <Linkedin className="h-6 w-6" />
             </Link>
           </div>
