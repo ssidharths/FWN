@@ -1,38 +1,43 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Brain, Car, Mic, ShieldCheck, Globe, Smartphone } from "lucide-react";
+import { Brain, Car, Mic, ShieldCheck, Globe, Smartphone, DollarSign, Route } from "lucide-react"; // Added new icons
 
 const features = [
   {
     icon: Mic,
-    title: "Intelligent Voice Calling",
-    description: "Book rides instantly using advanced AI-powered voice commands, making your experience seamless and hands-free.",
+    title: "Intelligent Voice AI",
+    description: "Leverage state-of-the-art natural language processing for instant, hands-free ride booking and seamless communication.",
   },
   {
     icon: Car,
-    title: "AI-Powered Ride Fetching",
-    description: "Our cutting-edge AI algorithm finds the best rides for you, optimizing for speed, cost, and comfort.",
+    title: "Real-time AI Matching",
+    description: "Our proprietary AI algorithms analyze real-time traffic, driver availability, and user preferences for the fastest and most efficient ride assignments.",
+  },
+  {
+    icon: DollarSign, // New icon for dynamic pricing
+    title: "Dynamic Pricing Engine",
+    description: "Benefit from transparent, AI-driven dynamic pricing that adapts to demand and supply, ensuring fair fares and optimal driver earnings.",
   },
   {
     icon: Brain,
-    title: "Smart Personalization",
-    description: "Get personalized ride suggestions and offers based on your preferences and past travel patterns.",
-  },
-  {
-    icon: Smartphone,
-    title: "Responsive & Mobile-First",
-    description: "Enjoy a fluid and intuitive experience across all devices, designed with mobile users in mind.",
+    title: "Personalized Travel Experience",
+    description: "AI-driven personalization learns your travel habits, preferred routes, and vehicle types to offer tailored ride experiences and exclusive offers.",
   },
   {
     icon: ShieldCheck,
     title: "Enterprise-Grade Security",
-    description: "Your data and rides are protected with advanced security measures, including 2FA and DDoS protection.",
+    description: "Your data and journeys are protected by end-to-end encryption, multi-factor authentication, and continuous threat monitoring.",
   },
   {
     icon: Globe,
-    title: "Global Reach",
-    description: "FAIRGO is built for global users, offering multilingual and multi-regional support.",
+    title: "Global Scalability",
+    description: "Designed for worldwide deployment, supporting diverse languages, currencies, and regional regulations for a truly inclusive platform.",
+  },
+  {
+    icon: Route, // New icon for route optimization
+    title: "Advanced Route Optimization",
+    description: "Our system constantly optimizes routes based on live data, minimizing travel time and fuel consumption for a smoother ride.",
   },
 ];
 
