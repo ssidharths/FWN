@@ -8,6 +8,7 @@ import { Hero3DAnimation } from "./hero-3d-animation";
 import { HudOverlay } from "./hud-overlay";
 import { BookingModal } from "./booking-modal";
 import { HeroImageSlider } from "./hero-image-slider"; // Import HeroImageSlider
+import Link from "next/link"; // Import Link for navigation
 
 const heroImages = [
   "/hero-slider-images/hero-slide-1.jpg",
@@ -46,16 +47,18 @@ export function HeroSection() {
             >
               Call to Book <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-            <Button
-              variant="outline"
-              className={cn(
-                "border-fairgo-blue text-fairgo-blue hover:bg-fairgo-blue/10 hover:text-fairgo-neon rounded-full px-8 py-3 text-lg font-semibold",
-                "shadow-md shadow-fairgo-blue/20 hover:shadow-fairgo-neon/40",
-                "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
-              )}
-            >
-              Learn More
-            </Button>
+            <Link href="/partner" passHref> {/* Changed to Link component */}
+              <Button
+                variant="outline"
+                className={cn(
+                  "border-fairgo-blue text-fairgo-blue hover:bg-fairgo-blue/10 hover:text-fairgo-neon rounded-full px-8 py-3 text-lg font-semibold",
+                  "shadow-md shadow-fairgo-blue/20 hover:shadow-fairgo-neon/40",
+                  "transition-all duration-300 ease-in-out transform active:scale-95 active:animate-neo-press"
+                )}
+              >
+                Partner with Us {/* Changed button text */}
+              </Button>
+            </Link>
           </div>
         </div>
 
