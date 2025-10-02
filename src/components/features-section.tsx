@@ -39,6 +39,11 @@ const features = [
     title: "Advanced Route Optimization",
     description: "Our system constantly optimizes routes based on live data, minimizing travel time and fuel consumption for a smoother ride.",
   },
+  {
+    icon: Smartphone, // Using Smartphone icon for integration
+    title: "Seamless Integration",
+    description: "Connects effortlessly with various payment gateways, mapping services, and smart city infrastructure for a truly interconnected experience.",
+  },
 ];
 
 export function FeaturesSection() {
